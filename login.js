@@ -69,17 +69,20 @@
   // ----- Langue -----
   if (page === "language") {
     let picked = me.lang || null;
-    const grid = $("lang-grid"), next = $("lang-next");
-    grid.innerHTML = PM.LANGS.map((l) =>
-      `<button class="lang-card${l.code === picked ? " is-picked" : ""}" type="button" data-code="${l.code}"><span class="flag">${l.flag}</span><span><b>${l.name}</b><small>${l.hello}</small></span></button>`).join("");
+    const stage = document.querySelector(".lang-stage"), next = $("lang-next");
+    const byCode = Object.fromEntries(PM.LANGS.map((l) => [l.code, l]));
+    // Même disposition que la maquette : 4 langues à gauche, 4 à droite du cercle.
+    const pill = (code) => { const l = byCode[code]; return l ? `<button class="lang-pill${l.code === picked ? " is-picked" : ""}" type="button" data-code="${l.code}" lang="${l.code}" aria-pressed="${l.code === picked}">${PM.esc(l.name)}</button>` : ""; };
+    $("lang-left").innerHTML = ["fr", "en", "ht", "es"].map(pill).join("");
+    $("lang-right").innerHTML = ["ar", "pt", "de", "it"].map(pill).join("");
     if (finished) { $("lang-cancel").hidden = false; $("lang-back").href = safeNext() || "settings.html"; document.querySelector(".step").hidden = true; }
     else if (me.profile) document.querySelector(".step").hidden = true;
     next.disabled = !picked;
-    grid.addEventListener("click", (e) => {
+    stage.addEventListener("click", (e) => {
       const card = e.target.closest("[data-code]");
       if (!card) return;
       picked = card.dataset.code;
-      grid.querySelectorAll(".lang-card").forEach((c) => c.classList.toggle("is-picked", c === card));
+      stage.querySelectorAll(".lang-pill").forEach((c) => { const on = c === card; c.classList.toggle("is-picked", on); c.setAttribute("aria-pressed", String(on)); });
       next.disabled = false;
     });
     next.addEventListener("click", async () => {

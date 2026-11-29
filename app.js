@@ -1112,7 +1112,7 @@ function initPlayerPage() {
   if (langSelector) {
     const pref = PM.settings.get().subLang;
     const savedLang = localStorage.getItem("prince:lang");
-    const defaultLang = pref ? (pref === "off" ? "" : pref) : (savedLang !== null ? savedLang : (PM.lang || getConfig().DEFAULT_SUB_LANG || "fr"));
+    const defaultLang = pref ? (pref === "off" ? "" : pref) : (savedLang !== null ? savedLang : ((PM.lang === "ht" ? "fr" : PM.lang) || getConfig().DEFAULT_SUB_LANG || "fr"));
     if ([...langSelector.options].some((option) => option.value === defaultLang)) langSelector.value = defaultLang;
     langSelector.addEventListener("change", () => {
       localStorage.setItem("prince:lang", langSelector.value);

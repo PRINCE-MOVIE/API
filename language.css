@@ -1,0 +1,76 @@
+/* PRINCE MOVIE — sélection de langue (cercle central + 8 langues) et logo de langue dans les paramètres */
+.lang-body { place-items: center; }
+.lang-main { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(1060px, 100%); padding: 6px 0 22px; }
+.lang-logo img { display: block; width: auto; height: 48px; }
+.lang-main .step { margin: 0; color: #b9a3e6; font-size: 12.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.lang-main .switch { margin: 6px 0 0; }
+.lang-main .switch a { display: inline-block; padding: 9px 22px; border: 1.5px solid rgba(168, 85, 247, .55); border-radius: 12px; color: #fff; font-weight: 600; text-decoration: none; }
+.lang-main .switch a:hover { background: rgba(124, 31, 255, .25); }
+.lang-main .auth-foot { margin: 4px 0 0; color: #8f7bb8; font-size: 12px; }
+
+.lang-stage {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 3.6vw, 52px);
+  width: 100%; padding: 36px clamp(16px, 4vw, 40px) 58px; border-radius: 28px; border: 1px solid rgba(168, 85, 247, .3);
+  background:
+    linear-gradient(rgba(124, 31, 255, .07) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(124, 31, 255, .07) 1px, transparent 1px) 0 0 / 28px 100%,
+    radial-gradient(640px 400px at 50% 48%, rgba(86, 26, 180, .5), rgba(10, 4, 24, .94) 72%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .03);
+}
+
+/* Cercle central */
+.lang-orb {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: clamp(270px, 29vw, 330px); aspect-ratio: 1; padding: 26px 24px 44px; text-align: center; border-radius: 50%;
+  border: 1.5px solid rgba(168, 85, 247, .65); background: radial-gradient(circle at 50% 30%, #26114f 0%, #0e0620 72%);
+  box-shadow: 0 0 0 14px rgba(124, 31, 255, .07), 0 0 0 15px rgba(168, 85, 247, .28), 0 0 70px rgba(124, 31, 255, .45), inset 0 0 44px rgba(124, 31, 255, .28);
+}
+.lang-globe { display: grid; place-items: center; width: 64px; height: 64px; color: #b66bff; }
+.lang-globe svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lang-orb h1 { margin: 8px 0 0; color: #fff; font-family: var(--font); font-size: clamp(21px, 2.5vw, 28px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.lang-orb .lead { margin: 0; color: #d4c3f3; font-size: 15px; }
+.lang-check {
+  position: absolute; left: 50%; bottom: -32px; transform: translateX(-50%); display: grid; place-items: center; width: 68px; height: 68px; padding: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .28); color: #fff;
+  background: linear-gradient(135deg, #b25cff, #7c1fff); box-shadow: 0 10px 30px rgba(124, 31, 255, .6); transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+.lang-check svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.lang-check:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.lang-check:not(:disabled):hover { transform: translateX(-50%) scale(1.07); }
+
+/* Les 8 langues, 4 de chaque côté */
+.lang-col { display: flex; flex-direction: column; gap: 16px; }
+.lang-left { align-items: flex-end; }
+.lang-right { align-items: flex-start; }
+.lang-pill {
+  position: relative; width: 100%; max-width: 210px; padding: 14px 20px; border-radius: 999px; border: 1.5px solid rgba(168, 85, 247, .5); background: rgba(16, 7, 38, .8); color: #fff;
+  font-family: var(--font); font-size: 17px; font-weight: 600; text-align: center; transition: background .18s, border-color .18s, box-shadow .18s, transform .18s;
+}
+.lang-pill::after { content: ""; position: absolute; top: 50%; width: clamp(14px, 3vw, 44px); height: 1px; background: linear-gradient(90deg, rgba(168, 85, 247, .8), transparent); }
+.lang-left .lang-pill::after { left: 100%; }
+.lang-right .lang-pill::after { right: 100%; transform: scaleX(-1); }
+.lang-left .lang-pill:nth-child(2) { transform: translateX(6px); }
+.lang-left .lang-pill:nth-child(3) { transform: translateX(-8px); }
+.lang-left .lang-pill:nth-child(4) { transform: translateX(14px); }
+.lang-right .lang-pill:nth-child(2) { transform: translateX(-6px); }
+.lang-right .lang-pill:nth-child(3) { transform: translateX(8px); }
+.lang-right .lang-pill:nth-child(4) { transform: translateX(-4px); }
+.lang-pill:hover { border-color: #c084fc; background: rgba(62, 22, 124, .65); }
+.lang-pill.is-picked { border-color: #e0c4ff; background: linear-gradient(135deg, #b25cff, #7c1fff); box-shadow: 0 0 28px rgba(168, 85, 247, .6); }
+.lang-pill:focus-visible { outline: 2px solid #e0c4ff; outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .lang-stage { grid-template-columns: 1fr 1fr; gap: 14px; padding: 28px 16px 24px; }
+  .lang-orb { grid-column: 1 / -1; grid-row: 1; justify-self: center; margin-bottom: 40px; width: min(290px, 78vw); }
+  .lang-left { grid-column: 1; grid-row: 2; align-items: stretch; }
+  .lang-right { grid-column: 2; grid-row: 2; align-items: stretch; }
+  .lang-col { gap: 12px; }
+  .lang-pill { max-width: none; padding: 13px 10px; font-size: 15px; transform: none !important; }
+  .lang-pill::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lang-pill, .lang-check { transition: none; } }
+
+/* ---------- Paramètres : logo de langue ---------- */
+.lang-bubble { display: grid; place-items: center; flex: none; width: 52px; height: 52px; margin-right: 14px; border-radius: 50%; color: #d9b8ff; background: rgba(155, 92, 255, .16); border: 1.5px solid rgba(168, 85, 247, .55); }
+.lang-bubble svg, .lang-mini svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lang-bubble svg { width: 28px; height: 28px; }
+.lang-mini { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; margin-right: 8px; vertical-align: -.2em; color: #b66bff; }
+.lang-mini svg { width: 100%; height: 100%; }

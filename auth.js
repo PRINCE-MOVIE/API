@@ -15,7 +15,11 @@
     { code: "fr", name: "Français", flag: "🇫🇷", tmdb: "fr-FR" },
     { code: "en", name: "English", flag: "🇬🇧", tmdb: "en-US" },
     { code: "es", name: "Español", flag: "🇪🇸", tmdb: "es-ES" },
-    { code: "pt", name: "Português", flag: "🇧🇷", tmdb: "pt-BR" }
+    { code: "pt", name: "Português", flag: "🇧🇷", tmdb: "pt-BR" },
+    { code: "ht", name: "Kreyòl Ayisyen", flag: "🇭🇹", tmdb: "fr-FR" },
+    { code: "ar", name: "العربية", flag: "🇸🇦", tmdb: "ar-SA" },
+    { code: "de", name: "Deutsch", flag: "🇩🇪", tmdb: "de-DE" },
+    { code: "it", name: "Italiano", flag: "🇮🇹", tmdb: "it-IT" }
   ];
 
   // Dictionnaire : texte français → [anglais, espagnol, portugais]
@@ -67,12 +71,84 @@
     "VO sans sous-titres": ["Original, no subtitles", "VO sin subtítulos", "Original sem legendas"],
     "Si la vidéo ne démarre pas, essayez une autre source. Certaines sources affichent des publicités.": ["If the video doesn’t start, try another source. Some sources show ads.", "Si el vídeo no arranca, prueba otra fuente. Algunas fuentes muestran anuncios.", "Se o vídeo não iniciar, tente outra fonte. Algumas fontes exibem anúncios."],
     "Si la vidéo ne démarre pas, essayez une autre source. Les fenêtres publicitaires des lecteurs sont bloquées.": ["If the video doesn’t start, try another source. Pop-up ads from players are blocked.", "Si el vídeo no arranca, prueba otra fuente. Las ventanas publicitarias de los reproductores están bloqueadas.", "Se o vídeo não iniciar, tente outra fonte. Os pop-ups dos players são bloqueados."]
+  ,
+    "Sélection de langue": ["Language selection", "Selección de idioma", "Seleção de idioma"], "Confirmer": ["Confirm", "Confirmar", "Confirmar"]
+  };
+
+  // Traductions des langues ajoutées ensuite : Deutsch, Italiano, العربية, Kreyòl Ayisyen.
+  // Une phrase absente ici s'affiche en anglais (puis en français si elle n'a aucune traduction).
+  const D2 = {
+    de: {
+      "Paramètres": "Einstellungen", "Ma liste": "Meine Liste", "Favoris": "Favoriten", "Reprendre la lecture": "Weiterschauen", "Mon compte": "Mein Konto",
+      "Ajouter à ma liste": "Zu meiner Liste hinzufügen", "Retirer de ma liste": "Aus meiner Liste entfernen", "Enregistrer": "Speichern", "Annuler": "Abbrechen", "Profil": "Profil",
+      "Lecture automatique": "Automatische Wiedergabe", "Accueil": "Startseite", "Films": "Filme", "Séries": "Serien", "Rechercher": "Suchen", "Titres, séries, films": "Titel, Serien, Filme",
+      "Lecture": "Abspielen", "Plus d’infos": "Mehr Infos", "Retour": "Zurück", "Plein écran": "Vollbild", "Langue": "Sprache", "Saison": "Staffel", "Épisode": "Folge",
+      "Top 10 du moment": "Top 10 aktuell", "Films populaires": "Beliebte Filme", "Séries populaires": "Beliebte Serien", "Films les mieux notés": "Bestbewertete Filme",
+      "Séries les mieux notées": "Bestbewertete Serien", "Actuellement au cinéma": "Aktuell im Kino", "Diffusées en ce moment": "Läuft gerade", "Film": "Film", "Série": "Serie",
+      "Chargement…": "Wird geladen…", "Épisode suivant": "Nächste Folge", "Film suivant": "Nächster Film", "Déconnexion": "Abmelden", "Changer de profil": "Profil wechseln",
+      "Changer de langue": "Sprache ändern", "Connexion": "Anmeldung", "Inscription": "Registrierung", "Se connecter": "Anmelden", "Créer mon compte": "Konto erstellen",
+      "Mot de passe oublié ?": "Passwort vergessen?", "Adresse e-mail": "E-Mail-Adresse", "Mot de passe": "Passwort", "Nom d’utilisateur": "Benutzername",
+      "Films et séries, sans limites.": "Filme und Serien, ohne Grenzen.", "Connectez-vous pour continuer.": "Melde dich an, um fortzufahren.", "Choisissez votre langue": "Wähle deine Sprache",
+      "Le site s’affichera dans la langue choisie.": "Die Website wird in der gewählten Sprache angezeigt.", "Qui regarde ?": "Wer schaut?", "Choisissez votre profil": "Wähle dein Profil",
+      "Continuer": "Weiter", "Commencer": "Los geht’s", "Plus tard": "Später", "Retour à la connexion": "Zurück zur Anmeldung", "Envoyer le lien": "Link senden",
+      "Retrouver mon compte": "Konto wiederfinden", "Sélection de langue": "Sprachauswahl", "Confirmer": "Bestätigen"
+    },
+    it: {
+      "Paramètres": "Impostazioni", "Ma liste": "La mia lista", "Favoris": "Preferiti", "Reprendre la lecture": "Continua a guardare", "Mon compte": "Il mio account",
+      "Ajouter à ma liste": "Aggiungi alla mia lista", "Retirer de ma liste": "Rimuovi dalla mia lista", "Enregistrer": "Salva", "Annuler": "Annulla", "Profil": "Profilo",
+      "Lecture automatique": "Riproduzione automatica", "Accueil": "Home", "Films": "Film", "Séries": "Serie", "Rechercher": "Cerca", "Titres, séries, films": "Titoli, serie, film",
+      "Lecture": "Riproduci", "Plus d’infos": "Più info", "Retour": "Indietro", "Plein écran": "Schermo intero", "Langue": "Lingua", "Saison": "Stagione", "Épisode": "Episodio",
+      "Top 10 du moment": "Top 10 del momento", "Films populaires": "Film popolari", "Séries populaires": "Serie popolari", "Films les mieux notés": "Film più votati",
+      "Séries les mieux notées": "Serie più votate", "Actuellement au cinéma": "Ora al cinema", "Diffusées en ce moment": "In onda ora", "Film": "Film", "Série": "Serie",
+      "Chargement…": "Caricamento…", "Épisode suivant": "Episodio successivo", "Film suivant": "Film successivo", "Déconnexion": "Esci", "Changer de profil": "Cambia profilo",
+      "Changer de langue": "Cambia lingua", "Connexion": "Accesso", "Inscription": "Registrazione", "Se connecter": "Accedi", "Créer mon compte": "Crea il mio account",
+      "Mot de passe oublié ?": "Password dimenticata?", "Adresse e-mail": "Indirizzo e-mail", "Mot de passe": "Password", "Nom d’utilisateur": "Nome utente",
+      "Films et séries, sans limites.": "Film e serie, senza limiti.", "Connectez-vous pour continuer.": "Accedi per continuare.", "Choisissez votre langue": "Scegli la tua lingua",
+      "Le site s’affichera dans la langue choisie.": "Il sito verrà visualizzato nella lingua scelta.", "Qui regarde ?": "Chi guarda?", "Choisissez votre profil": "Scegli il tuo profilo",
+      "Continuer": "Continua", "Commencer": "Inizia", "Plus tard": "Più tardi", "Retour à la connexion": "Torna all’accesso", "Envoyer le lien": "Invia il link",
+      "Retrouver mon compte": "Ritrova il mio account", "Sélection de langue": "Selezione della lingua", "Confirmer": "Conferma"
+    },
+    ar: {
+      "Paramètres": "الإعدادات", "Ma liste": "قائمتي", "Favoris": "المفضلة", "Reprendre la lecture": "متابعة المشاهدة", "Mon compte": "حسابي",
+      "Ajouter à ma liste": "أضف إلى قائمتي", "Retirer de ma liste": "أزل من قائمتي", "Enregistrer": "حفظ", "Annuler": "إلغاء", "Profil": "الملف الشخصي",
+      "Lecture automatique": "التشغيل التلقائي", "Accueil": "الرئيسية", "Films": "أفلام", "Séries": "مسلسلات", "Rechercher": "بحث", "Titres, séries, films": "عناوين، مسلسلات، أفلام",
+      "Lecture": "تشغيل", "Plus d’infos": "مزيد من المعلومات", "Retour": "رجوع", "Plein écran": "ملء الشاشة", "Langue": "اللغة", "Saison": "الموسم", "Épisode": "الحلقة",
+      "Top 10 du moment": "أفضل 10 حاليًا", "Films populaires": "أفلام رائجة", "Séries populaires": "مسلسلات رائجة", "Films les mieux notés": "أفلام الأعلى تقييمًا",
+      "Séries les mieux notées": "مسلسلات الأعلى تقييمًا", "Actuellement au cinéma": "في دور السينما الآن", "Diffusées en ce moment": "تُعرض حاليًا", "Film": "فيلم", "Série": "مسلسل",
+      "Chargement…": "جارٍ التحميل…", "Épisode suivant": "الحلقة التالية", "Film suivant": "الفيلم التالي", "Déconnexion": "تسجيل الخروج", "Changer de profil": "تغيير الملف الشخصي",
+      "Changer de langue": "تغيير اللغة", "Connexion": "تسجيل الدخول", "Inscription": "إنشاء حساب", "Se connecter": "دخول", "Créer mon compte": "إنشاء حسابي",
+      "Mot de passe oublié ?": "هل نسيت كلمة المرور؟", "Adresse e-mail": "البريد الإلكتروني", "Mot de passe": "كلمة المرور", "Nom d’utilisateur": "اسم المستخدم",
+      "Films et séries, sans limites.": "أفلام ومسلسلات بلا حدود.", "Connectez-vous pour continuer.": "سجّل الدخول للمتابعة.", "Choisissez votre langue": "اختر لغتك",
+      "Le site s’affichera dans la langue choisie.": "سيُعرض الموقع باللغة المختارة.", "Qui regarde ?": "من يشاهد؟", "Choisissez votre profil": "اختر ملفك الشخصي",
+      "Continuer": "متابعة", "Commencer": "ابدأ", "Plus tard": "لاحقًا", "Retour à la connexion": "العودة إلى تسجيل الدخول", "Envoyer le lien": "إرسال الرابط",
+      "Retrouver mon compte": "استعادة حسابي", "Sélection de langue": "اختيار اللغة", "Confirmer": "تأكيد"
+    },
+    ht: {
+      "Paramètres": "Paramèt", "Ma liste": "Lis mwen", "Favoris": "Favori", "Reprendre la lecture": "Kontinye gade", "Mon compte": "Kont mwen",
+      "Ajouter à ma liste": "Ajoute nan lis mwen", "Retirer de ma liste": "Retire nan lis mwen", "Enregistrer": "Anrejistre", "Annuler": "Anile", "Profil": "Pwofil",
+      "Lecture automatique": "Lekti otomatik", "Accueil": "Akèy", "Films": "Fim", "Séries": "Seri", "Rechercher": "Chèche", "Titres, séries, films": "Tit, seri, fim",
+      "Lecture": "Jwe", "Plus d’infos": "Plis enfòmasyon", "Retour": "Retounen", "Plein écran": "Ekran plen", "Langue": "Lang", "Saison": "Sezon", "Épisode": "Epizòd",
+      "Top 10 du moment": "Top 10 moman an", "Films populaires": "Fim popilè", "Séries populaires": "Seri popilè", "Films les mieux notés": "Fim ki gen pi bon nòt",
+      "Séries les mieux notées": "Seri ki gen pi bon nòt", "Actuellement au cinéma": "Kounye a nan sinema", "Diffusées en ce moment": "Y ap difize kounye a", "Film": "Fim", "Série": "Seri",
+      "Chargement…": "Chajman…", "Épisode suivant": "Epizòd annapre", "Film suivant": "Fim annapre", "Déconnexion": "Dekonekte", "Changer de profil": "Chanje pwofil",
+      "Changer de langue": "Chanje lang", "Connexion": "Koneksyon", "Inscription": "Enskripsyon", "Se connecter": "Konekte", "Créer mon compte": "Kreye kont mwen",
+      "Mot de passe oublié ?": "Ou bliye modpas ou?", "Adresse e-mail": "Adrès imèl", "Mot de passe": "Modpas", "Nom d’utilisateur": "Non itilizatè",
+      "Films et séries, sans limites.": "Fim ak seri, san limit.", "Connectez-vous pour continuer.": "Konekte pou kontinye.", "Choisissez votre langue": "Chwazi lang ou",
+      "Le site s’affichera dans la langue choisie.": "Sit la ap parèt nan lang ou chwazi a.", "Qui regarde ?": "Ki moun k ap gade?", "Choisissez votre profil": "Chwazi pwofil ou",
+      "Continuer": "Kontinye", "Commencer": "Kòmanse", "Plus tard": "Pita", "Retour à la connexion": "Retounen nan koneksyon", "Envoyer le lien": "Voye lyen an",
+      "Retrouver mon compte": "Jwenn kont mwen ankò", "Sélection de langue": "Seleksyon lang", "Confirmer": "Konfime"
+    }
   };
 
   let me = null;
   let langCode = store.get("pm:lang") || "fr";
   const LI = () => Math.max(0, LANGS.findIndex((l) => l.code === langCode));
-  const tr = (s) => (langCode === "fr" || !D[s] ? s : D[s][LI() - 1] || s);
+  const tr = (s) => {
+    if (langCode === "fr") return s;
+    const index = LI();
+    if (index >= 4) return (D2[langCode] && D2[langCode][s]) || (D[s] && D[s][0]) || s;
+    return D[s] ? D[s][index - 1] || s : s;
+  };
   const tmdbLang = () => LANGS[LI()].tmdb;
 
   function translateDom(root = document.body) {

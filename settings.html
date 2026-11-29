@@ -13,10 +13,11 @@
   <link rel="stylesheet" href="login.css?v=4">
   <link rel="stylesheet" href="pages.css?v=4">
   <script src="config.js?v=4" defer></script>
-  <script src="auth.js?v=4" defer></script>
+  <script src="auth.js?v=5" defer></script>
   <script src="settings.js?v=4" defer></script>
   <link rel="stylesheet" href="theme.css?v=1">
   <link rel="stylesheet" href="polish.css?v=1">
+  <link rel="stylesheet" href="language.css?v=1">
   <script src="notifications.js?v=1" defer></script>
 </head>
 <body data-page="settings">
@@ -35,7 +36,7 @@
       <nav class="settings-nav" aria-label="Sections">
         <a href="#account" class="is-active">Mon compte</a>
         <a href="#profile">Profil</a>
-        <a href="#language">Langue</a>
+        <a href="#language"><span class="lang-mini"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5Z"/></svg></span>Langue</a>
         <a href="#playback">Lecture</a>
         <a href="#library">Favoris &amp; historique</a>
         <a href="#admin" id="nav-admin" hidden>👑 Administrateur</a>
@@ -73,9 +74,10 @@
         </section>
 
         <section class="s-card" id="language">
-          <h2>Langue</h2>
+          <h2><span class="lang-mini"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5Z"/></svg></span>Langue</h2>
           <p class="s-desc">Langue de l’interface et du catalogue (titres, résumés).</p>
           <div class="s-row">
+            <span class="lang-bubble" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5Z"/></svg></span>
             <div class="s-grow"><strong id="s-lang"></strong><small>Les sous-titres se règlent dans « Lecture ».</small></div>
             <a class="button button-ghost button-small" href="language.html?next=settings.html">Changer de langue</a>
           </div>

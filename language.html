@@ -11,38 +11,31 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Archivo:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="style.css?v=4">
   <link rel="stylesheet" href="login.css?v=4">
-  <link rel="stylesheet" href="auth.css?v=4">
   <script src="config.js?v=4" defer></script>
-  <script src="auth.js?v=4" defer></script>
-  <script src="login.js?v=4" defer></script>
+  <script src="auth.js?v=5" defer></script>
+  <script src="login.js?v=5" defer></script>
   <link rel="stylesheet" href="theme.css?v=1">
   <link rel="stylesheet" href="polish.css?v=1">
+  <link rel="stylesheet" href="language.css?v=1">
 </head>
-<body class="login-body auth-body" data-page="language">
+<body class="login-body lang-body" data-page="language">
   <div class="wall" id="wall" aria-hidden="true"></div>
   <div class="orb orb-a" aria-hidden="true"></div><div class="orb orb-b" aria-hidden="true"></div>
-  <div class="auth-shell">
-    <aside class="auth-side" aria-hidden="true">
-      <img src="logo-full.svg" alt="" width="220" height="70">
-      <h2>Films et séries,<br>sans limites.</h2>
-      <ul>
-        <li><b>Des milliers de titres</b><span>Films, séries et animés en français, anglais et plus.</span></li>
-        <li><b>Reprenez où vous étiez</b><span>Votre historique et vos favoris vous suivent.</span></li>
-        <li><b>Un profil à votre image</b><span>Plus de 100 avatars : animés, stars et mascottes.</span></li>
-      </ul>
-    </aside>
-    <main class="auth-main">
-      <a class="auth-logo-mobile" href="login.html"><img src="logo-full.svg" alt="PRINCE MOVIE" width="170" height="54"></a>
-      <section class="card">
-        <p class="step">Étape 1 sur 2</p>
-        <h1>Choisissez votre langue</h1>
-        <p class="lead">Le site s’affichera dans la langue choisie.</p>
-        <div class="lang-grid" id="lang-grid"></div>
-        <button class="cta" id="lang-next" type="button" disabled>Continuer</button>
-        <p class="switch" id="lang-cancel" hidden><a id="lang-back" href="index.html">Annuler</a></p>
-      </section>
-      <p class="auth-foot">Créé par PrinceTech X OX-tech</p>
-    </main>
-  </div>
+  <main class="lang-main">
+    <a class="lang-logo" href="login.html" aria-label="PRINCE MOVIE"><img src="logo-full.svg" alt="" width="170" height="54"></a>
+    <p class="step">Étape 1 sur 2</p>
+    <section class="lang-stage" aria-labelledby="lang-title">
+      <div class="lang-col lang-left" id="lang-left" role="group" aria-label="Langues"></div>
+      <div class="lang-orb">
+        <span class="lang-globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5Z"/></svg></span>
+        <h1 id="lang-title">Sélection de langue</h1>
+        <p class="lead">Choisissez votre langue</p>
+        <button class="lang-check" id="lang-next" type="button" disabled aria-label="Confirmer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+      </div>
+      <div class="lang-col lang-right" id="lang-right" role="group" aria-label="Langues"></div>
+    </section>
+    <p class="switch" id="lang-cancel" hidden><a id="lang-back" href="index.html">Annuler</a></p>
+    <p class="auth-foot">Créé par PrinceTech X OX-tech</p>
+  </main>
 </body>
 </html>

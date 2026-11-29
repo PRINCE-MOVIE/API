@@ -39,7 +39,7 @@
   $("s-profile-name").textContent = p.name;
   $("s-profile-kind").textContent = (PM.PROFILE_KINDS.find((k) => k[0] === p.kind) || [0, ""])[1];
   const L = PM.LANGS.find((l) => l.code === PM.lang);
-  $("s-lang").textContent = `${L.flag}  ${L.name}`;
+  $("s-lang").textContent = L.name;
 
   // Lecture
   const cfg = typeof CONFIG !== "undefined" ? CONFIG : {};
