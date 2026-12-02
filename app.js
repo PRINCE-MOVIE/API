@@ -112,7 +112,14 @@ const playerRuntime = {
   currentResource: null,
   runtimes: {},
   movieRuntime: 0,
-  startedAt: 0
+  startedAt: 0,
+  loadToken: 0,
+  skipped: new Set(),
+  seasonEpisodes: {},
+  recos: [],
+  hasEvents: false,
+  nextCancelled: false,
+  mode: "vf"
 };
 
 function getConfig() {
@@ -620,6 +627,7 @@ function getConfiguredServers() {
         movie: typeof entry.movie === "string" ? entry.movie : "",
         tv: typeof entry.tv === "string" ? entry.tv : "",
         lang: entry.lang !== false,
+        audio: entry.audio === "fr" ? "fr" : "vo",
         sandbox: entry.sandbox !== false,
         check: typeof entry.check === "string" ? entry.check : ""
       });
@@ -630,28 +638,132 @@ function getConfiguredServers() {
   }, []);
 }
 
-function initializeSourceSelector() {
-  playerRuntime.servers = getConfiguredServers();
-  setSelectOptions(nodeSelector, playerRuntime.servers.map((server, index) => ({
-    value: index,
-    label: server.name ? `Source ${index + 1} · ${server.name}` : `Source ${index + 1}`
-  })), "Aucune source disponible");
+// ---------- Langue de lecture (remplace l'ancien choix « Source ») ----------
+// « Français (VF) » utilise les lecteurs français (Vidzy en premier) quand le titre y existe ;
+// sinon le site bascule seul sur la version originale sous-titrée en français.
+const LANG_OPTIONS = [
+  { value: "vf", label: "Français (VF)", hint: "Voix française" },
+  { value: "fr", label: "VOSTFR", hint: "Version originale, sous-titres français" },
+  { value: "en", label: "English", hint: "Original version, English subtitles" },
+  { value: "es", label: "Español", hint: "Versión original, subtítulos" },
+  { value: "pt", label: "Português", hint: "Versão original, legendas" },
+  { value: "", label: "Version originale", hint: "Sans sous-titres" }
+];
+const CHECK_SVG = '<svg class="lp-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const availabilityCache = new Map();
 
-  if (playerRuntime.servers.length) {
-    const stored = readPlayerState().source;
-    const savedSource = Number(stored !== undefined ? stored : PM.settings.get().source);
-    if (Number.isInteger(savedSource) && playerRuntime.servers[savedSource]) {
-      playerRuntime.currentIndex = savedSource;
-    }
-    nodeSelector.value = String(playerRuntime.currentIndex);
+function langLabel(value) {
+  const found = LANG_OPTIONS.find((option) => option.value === value);
+  return found ? found.label : "Version originale";
+}
+
+function defaultLangMode() {
+  const pref = PM.settings.get().subLang;
+  if (pref) return pref === "off" ? "" : pref;
+  const saved = localStorage.getItem("prince:lang");
+  if (saved !== null && LANG_OPTIONS.some((option) => option.value === saved)) return saved;
+  return ({ fr: "vf", ht: "vf", en: "en", es: "es", pt: "pt" })[PM.lang] || "en";
+}
+
+function renderLangPanel() {
+  const current = langSelector ? langSelector.value : "vf";
+  const list = document.getElementById("lang-list");
+  if (list) {
+    list.innerHTML = LANG_OPTIONS.map((option) => {
+      const missing = option.value === "vf" && playerRuntime.vfMissing;
+      return `<li><button class="lp-item${option.value === current ? " is-on" : ""}" type="button" role="menuitemradio" aria-checked="${option.value === current}" data-value="${option.value}"${missing ? " disabled" : ""}>
+        <span>${escapeHtml(option.label)}<small>${escapeHtml(missing ? "Pas de version française pour ce titre" : option.hint)}</small></span>${CHECK_SVG}</button></li>`;
+    }).join("");
   }
-  nodeSelector.addEventListener("change", () => {
-    const selectedIndex = Number(nodeSelector.value);
-    if (!Number.isInteger(selectedIndex) || !playerRuntime.servers[selectedIndex]) return;
-    playerRuntime.currentIndex = selectedIndex;
-    savePlayerState({ source: selectedIndex });
-    loadTarget();
+  const label = document.getElementById("lang-current");
+  if (label) label.textContent = playerRuntime.effectiveMode !== undefined && playerRuntime.effectiveMode !== current ? langLabel(playerRuntime.effectiveMode) : langLabel(current);
+}
+
+function setLangMode(value) {
+  if (!langSelector) return;
+  langSelector.value = value;
+  playerRuntime.vfMissing = false;
+  localStorage.setItem("prince:lang", value);
+  PM.settings.set({ subLang: value || "off" });
+  renderLangPanel();
+  if (playerRuntime.currentResource) loadTarget();
+}
+
+function initLanguage() {
+  playerRuntime.servers = getConfiguredServers();
+  if (langSelector) {
+    langSelector.innerHTML = LANG_OPTIONS.map((option) => `<option value="${option.value}">${escapeHtml(option.label)}</option>`).join("");
+    langSelector.value = defaultLangMode();
+    if (langSelector.value !== defaultLangMode()) langSelector.value = "en";
+  }
+  const toggle = document.getElementById("lang-toggle");
+  const panel = document.getElementById("lang-panel");
+  const closePanel = () => { if (!panel) return; panel.hidden = true; toggle?.setAttribute("aria-expanded", "false"); };
+  toggle?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = panel.hidden;
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
   });
+  panel?.addEventListener("click", (event) => {
+    const item = event.target.closest(".lp-item");
+    if (item && !item.disabled) { closePanel(); setLangMode(item.dataset.value); }
+  });
+  document.getElementById("lang-other")?.addEventListener("click", () => { closePanel(); tryNextPlayer(); });
+  document.addEventListener("click", (event) => { if (panel && !panel.hidden && !panel.contains(event.target)) closePanel(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closePanel(); });
+  renderLangPanel();
+}
+
+// Les lecteurs d'une langue : « fr » = lecteurs français, « vo » = version originale (sous-titres au choix).
+function serversForGroup(group) {
+  const all = playerRuntime.servers.map((server, index) => ({ server, index }));
+  const wanted = all.filter((entry) => (group === "fr" ? entry.server.audio === "fr" : entry.server.audio !== "fr"));
+  return wanted.length || group === "fr" ? wanted : all;
+}
+
+// Demande à la source (ex. Vidzy) si le titre existe. true / false / null (réponse inconnue → on tente quand même).
+async function isAvailable(server, resource) {
+  if (!server.check) return null;
+  const url = server.check.replace("{id}", encodeURIComponent(resource.id));
+  if (availabilityCache.has(url)) return availabilityCache.get(url);
+  let result = null;
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 3500);
+    const response = await fetch(url, { headers: { Accept: "application/json" }, signal: controller.signal });
+    window.clearTimeout(timer);
+    if (response.status === 404) result = false;
+    else if (response.ok) {
+      const data = await response.json();
+      if (data && data.available === false) result = false;
+      else if (data && data.available === true) result = true;
+    }
+  } catch { /* API non accessible depuis le navigateur : on laisse le lecteur gérer */ }
+  availabilityCache.set(url, result);
+  return result;
+}
+
+async function chooseServer(resource, group) {
+  for (const entry of serversForGroup(group)) {
+    if (playerRuntime.skipped.has(entry.server.url)) continue;
+    if ((await isAvailable(entry.server, resource)) === false) continue;
+    return entry;
+  }
+  return null;
+}
+
+// « Un problème de lecture ? » : on passe au lecteur suivant de la même langue.
+function tryNextPlayer() {
+  const server = playerRuntime.servers[playerRuntime.currentIndex];
+  if (server) playerRuntime.skipped.add(server.url);
+  const group = playerRuntime.effectiveMode === "vf" ? "fr" : "vo";
+  if (serversForGroup(group).every((entry) => playerRuntime.skipped.has(entry.server.url))) {
+    playerRuntime.skipped.clear();
+    updatePlayerStatus("Tous les lecteurs ont été essayés · retour au premier");
+  }
+  loadTarget();
 }
 
 function updatePlayerStatus(message, failed = false) {
@@ -679,8 +791,14 @@ function chargerFluxMedia(type, id, saison = 1, episode = 1) {
     return;
   }
   playerRuntime.currentResource = { type, id, saison, episode };
+  playerRuntime.skipped = new Set();
+  playerRuntime.nextCancelled = false;
+  playerRuntime.hasEvents = false;
+  hideNextUp();
   if (type === "tv") savePlayerState({ season: Number(saison), episode: Number(episode) });
   recordRecent();
+  fillWatchHeader();
+  renderEpisodePanels();
 
   if (!playerRuntime.servers.length) {
     playerFrame.removeAttribute("src");
@@ -719,16 +837,40 @@ function syncFavButton() {
   b.querySelector("span").textContent = PM.tr(on ? "Retirer de ma liste" : "Ajouter à ma liste");
 }
 
-function loadTarget() {
+async function loadTarget() {
   // L'animation « P » joue d'abord ; la vidéo ne se charge qu'après, pour ne pas lancer le son du lecteur en dessous.
   if (window.PMIntro && !window.PMIntro.done) {
     window.PMIntro.then(loadTarget);
     return;
   }
-  playerMessage.hidden = true;
   const resource = playerRuntime.currentResource;
-  const server = playerRuntime.servers[playerRuntime.currentIndex];
-  if (!resource || !server) return;
+  if (!resource) return;
+  const token = ++playerRuntime.loadToken;
+  showPlayerMessage("Chargement de la vidéo", "La lecture démarre automatiquement.");
+
+  let mode = langSelector ? langSelector.value : "fr";
+  let note = "";
+  let pick = await chooseServer(resource, mode === "vf" ? "fr" : "vo");
+  if (!pick && mode === "vf") {
+    // Pas de version française : on bascule seul sur la VO sous-titrée en français.
+    playerRuntime.vfMissing = true;
+    mode = "fr";
+    note = " · version française indisponible, VO sous-titrée";
+    pick = await chooseServer(resource, "vo");
+  }
+  if (token !== playerRuntime.loadToken) return;
+  if (!pick) {
+    playerFrame.removeAttribute("src");
+    playerFrame.hidden = true;
+    updatePlayerStatus("Aucun lecteur disponible pour ce titre", true);
+    showPlayerMessage("Lecture impossible", "Aucun lecteur ne propose ce titre pour le moment. Essayez une autre langue.", true);
+    renderLangPanel();
+    return;
+  }
+  const server = pick.server;
+  playerRuntime.currentIndex = pick.index;
+  playerRuntime.effectiveMode = mode;
+  playerMessage.hidden = true;
 
   const base = new URL(server.url);
   const serverPath = base.pathname.replace(/\/+$/, "");
@@ -742,46 +884,28 @@ function loadTarget() {
   const target = new URL(`${base.origin}${serverPath}${path}`);
   target.hash = "";
 
-  // Paramètre de sous-titres (ignoré par les sources déjà en français comme Frembed)
-  const subLang = langSelector ? langSelector.value : (getConfig().DEFAULT_SUB_LANG || "");
+  // Sous-titres demandés aux lecteurs en version originale (ignorés par les lecteurs déjà en français)
+  const subLang = mode === "vf" ? "" : mode;
   if (subLang && server.lang) target.searchParams.set("ds_lang", subLang);
+  // La lecture démarre toute seule (paramètres compris par la plupart des lecteurs)
+  target.searchParams.set("autoplay", "1");
+  target.searchParams.set("autoPlay", "true");
 
   // Le sandbox est toujours actif : il bloque les pop-ups et redirections publicitaires des lecteurs.
   // (Une source peut y déroger avec sandbox: false dans config.js si elle refuse de démarrer.)
-  if (server.sandbox) {
-    playerFrame.setAttribute("sandbox", PLAYER_SANDBOX);
-  } else {
-    playerFrame.removeAttribute("sandbox");
-  }
+  if (server.sandbox) playerFrame.setAttribute("sandbox", PLAYER_SANDBOX);
+  else playerFrame.removeAttribute("sandbox");
   playerFrame.setAttribute("allow", PLAYER_ALLOW);
   playerFrame.setAttribute("allowfullscreen", "");
-  playerFrame.setAttribute("loading", "lazy");
+  playerFrame.removeAttribute("loading");
   playerFrame.src = target.href;
   playerFrame.hidden = false;
   playerRuntime.startedAt = Date.now();
   refreshNextButton();
   scheduleNextUp();
-  updatePlayerStatus(`Chargement de la source ${playerRuntime.currentIndex + 1} sur ${playerRuntime.servers.length}…`);
-  checkAvailability(server, resource);
-}
-
-// Pour les sources qui proposent une API de disponibilité (ex. Vidzy), prévient si le titre n'existe pas.
-// Si l'API n'est pas accessible depuis le navigateur (CORS), on ignore silencieusement.
-async function checkAvailability(server, resource) {
-  if (!server.check) return;
-  try {
-    const response = await fetch(server.check.replace("{id}", encodeURIComponent(resource.id)), {
-      headers: { Accept: "application/json" }
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    if (playerRuntime.currentResource !== resource || playerRuntime.servers[playerRuntime.currentIndex] !== server) return;
-    if (data && data.available === false) {
-      updatePlayerStatus("Titre indisponible sur cette source · essayez une autre source", true);
-    }
-  } catch {
-    /* API non accessible : on laisse le lecteur gérer */
-  }
+  renderLangPanel();
+  showWatchInfo();
+  updatePlayerStatus(`Lecture · ${langLabel(mode)}${note}`);
 }
 
 function openPlayer(media) {
@@ -844,11 +968,14 @@ async function initHomePage() {
     clearSearchButton.hidden = !state.query;
   }
 
-  if (new URLSearchParams(location.search).get("view") === "list") {
-    state.view = "list"; state.query = ""; restoreScroll = 0;
-    setActiveView("list");
+  const urlParams = new URLSearchParams(location.search);
+  const wantedView = urlParams.get("view");
+  if (["home", "movie", "tv", "anime", "doc", "list"].includes(wantedView)) {
+    state.view = wantedView; state.query = ""; restoreScroll = 0;
+    setActiveView(wantedView);
     history.replaceState(null, "", "index.html");
   }
+  const wantSearch = urlParams.get("search") === "1";
 
   const goView = (view) => {
     setActiveView(view);
@@ -1007,6 +1134,7 @@ async function initHomePage() {
     await minimumSplashDuration;
     await dismissSplashScreen(true);
     if (restoreScroll > 0) window.scrollTo(0, restoreScroll);
+    if (wantSearch) { history.replaceState(null, "", "index.html"); searchInput.focus(); }
     updateTopbar();
     homeStateReady = true;
   }
@@ -1104,28 +1232,17 @@ function initPlayerPage() {
   playerFrame.setAttribute("allow", PLAYER_ALLOW);
   playerFrame.setAttribute("allowfullscreen", "");
   playerFrame.setAttribute("loading", "lazy");
-  initializeSourceSelector();
+  initLanguage();
+  initWatchTabs();
   nextButton?.addEventListener("click", playNext);
   document.getElementById("next-up-go")?.addEventListener("click", playNext);
-  document.getElementById("next-up-later")?.addEventListener("click", hideNextUp);
-
-  if (langSelector) {
-    const pref = PM.settings.get().subLang;
-    const savedLang = localStorage.getItem("prince:lang");
-    const defaultLang = pref ? (pref === "off" ? "" : pref) : (savedLang !== null ? savedLang : ((PM.lang === "ht" ? "fr" : PM.lang) || getConfig().DEFAULT_SUB_LANG || "fr"));
-    if ([...langSelector.options].some((option) => option.value === defaultLang)) langSelector.value = defaultLang;
-    langSelector.addEventListener("change", () => {
-      localStorage.setItem("prince:lang", langSelector.value);
-      PM.settings.set({ subLang: langSelector.value || "off" });
-      if (playerRuntime.currentResource) loadTarget();
-    });
-  }
+  document.getElementById("next-up-later")?.addEventListener("click", () => { playerRuntime.nextCancelled = true; hideNextUp(); });
 
   // Les lecteurs externes n'envoient pas "prince:ready" : on se base sur la fin du chargement de l'iframe.
   playerFrame.addEventListener("load", () => {
     if (!playerFrame.getAttribute("src")) return;
     playerMessage.hidden = true;
-    updatePlayerStatus(`Source ${playerRuntime.currentIndex + 1} prête`);
+    updatePlayerStatus(`Prêt · ${langLabel(playerRuntime.effectiveMode !== undefined ? playerRuntime.effectiveMode : "")}`);
   });
 
   const params = new URLSearchParams(window.location.search);
@@ -1147,7 +1264,10 @@ function initPlayerPage() {
   document.title = `${title} — PRINCE MOVIE`;
   document.getElementById("player-title").textContent = title;
   document.getElementById("player-subtitle").textContent = validType && type === "tv" ? "Série" : "Film";
-  episodeControls.hidden = type !== "tv";
+  const episodesTab = document.getElementById("tab-episodes");
+  if (episodesTab) episodesTab.hidden = type !== "tv";
+  const nextLabel = document.getElementById("tab-next-label");
+  if (nextLabel && type !== "tv") nextLabel.textContent = "Recommandés";
   if (!validId || !validType) {
     updatePlayerStatus("Titre introuvable", true);
     showPlayerMessage("Impossible de lancer ce titre", "Revenez à l’accueil et sélectionnez un titre du catalogue.", true);
@@ -1168,16 +1288,19 @@ function initPlayerPage() {
 
   window.addEventListener("message", (event) => {
     if (event.source !== playerFrame.contentWindow) return;
-    const server = playerRuntime.servers[playerRuntime.currentIndex];
-    if (!server || event.origin !== new URL(server.url).origin) return;
-    if (event.data !== "prince:ready" && event.data?.type !== "prince:ready") return;
-    playerMessage.hidden = true;
-    updatePlayerStatus(`Lecture confirmée · source ${playerRuntime.currentIndex + 1}`);
+    const data = event.data;
+    if (data === "prince:ready" || (data && data.type === "prince:ready")) {
+      playerMessage.hidden = true;
+      return;
+    }
+    handlePlayerEvent(data);
   });
 
   if (type === "tv") {
-    seasonSelect.addEventListener("change", () => {
-      loadSeasonEpisodes(id, Number(seasonSelect.value), false);
+    // Choisir une saison ou un épisode lance la lecture tout de suite (plus de bouton « Lire »).
+    seasonSelect.addEventListener("change", () => { loadSeasonEpisodes(id, Number(seasonSelect.value), true); });
+    episodeSelect.addEventListener("change", () => {
+      if (episodeSelect.value) chargerFluxMedia(type, id, Number(seasonSelect.value), Number(episodeSelect.value));
     });
     loadEpisodeButton.addEventListener("click", () => {
       chargerFluxMedia(type, id, Number(seasonSelect.value), Number(episodeSelect.value));
@@ -1187,6 +1310,169 @@ function initPlayerPage() {
     chargerFluxMedia(type, id);
     loadMovieExtras(id);
   }
+}
+
+// Fin de lecture / progression envoyées par certains lecteurs (format { type: "PLAYER_EVENT", data: { event, currentTime, duration } }).
+function handlePlayerEvent(raw) {
+  let data = raw;
+  if (typeof data === "string") { try { data = JSON.parse(data); } catch { return; } }
+  if (!data || typeof data !== "object") return;
+  const payload = data.data && typeof data.data === "object" ? data.data : data;
+  const name = String(payload.event || data.event || "").toLowerCase();
+  const current = Number(payload.currentTime ?? payload.time);
+  const duration = Number(payload.duration);
+  const ended = ["ended", "complete", "completed", "finished"].includes(name);
+  const nearEnd = Number.isFinite(current) && Number.isFinite(duration) && duration > 120 && duration - current <= 20;
+  if (!ended && !nearEnd && !name && !Number.isFinite(current)) return;
+  playerRuntime.hasEvents = true;
+  if (ended || nearEnd) startAutoNext();
+}
+
+// ---------- En-tête, carte d'infos et onglets du lecteur ----------
+const TMDB_IMG = "https://image.tmdb.org/t/p/";
+const tmdbImg = (path, size) => (path ? `${TMDB_IMG}${size}${path}` : "");
+let infoTimer = null;
+
+function mediaBadge() {
+  const info = playerMeta.info;
+  if (playerMeta.type === "tv" && info && (info.genres || []).some((g) => g.id === 16) && info.original_language === "ja") return "Anime";
+  return playerMeta.type === "tv" ? "Série" : "Film";
+}
+
+function currentEpisodeData() {
+  const r = playerRuntime.currentResource;
+  if (!r || r.type !== "tv") return null;
+  return (playerRuntime.seasonEpisodes[r.saison] || []).find((e) => e.episode_number === Number(r.episode)) || null;
+}
+
+function fillWatchHeader() {
+  const r = playerRuntime.currentResource;
+  if (!r) return;
+  const info = playerMeta.info || {};
+  const ep = currentEpisodeData();
+  const subtitle = document.getElementById("player-subtitle");
+  const epLine = document.getElementById("wi-ep");
+  const nameLine = document.getElementById("wi-name");
+  if (r.type === "tv") {
+    const label = `Saison ${r.saison} • Épisode ${r.episode}`;
+    subtitle.textContent = ep && ep.name ? `${label} · ${ep.name}` : label;
+    epLine.hidden = false; epLine.textContent = label;
+    nameLine.hidden = !(ep && ep.name); nameLine.textContent = ep && ep.name ? ep.name : "";
+  } else {
+    const bits = [info.release_date ? info.release_date.slice(0, 4) : "", info.runtime ? `${Math.floor(info.runtime / 60)} h ${String(info.runtime % 60).padStart(2, "0")}` : ""].filter(Boolean);
+    subtitle.textContent = bits.length ? bits.join(" • ") : "Film";
+    epLine.hidden = true; nameLine.hidden = true;
+  }
+  document.getElementById("wi-badge").textContent = mediaBadge();
+  document.getElementById("wi-title").textContent = playerMeta.title;
+  document.getElementById("wi-overview").textContent = (ep && ep.overview) || info.overview || "";
+}
+
+// La carte d'infos s'affiche quelques secondes au lancement, puis s'efface pour laisser la vidéo.
+function showWatchInfo() {
+  const box = document.getElementById("watch-info");
+  if (!box) return;
+  fillWatchHeader();
+  box.classList.remove("is-hidden");
+  window.clearTimeout(infoTimer);
+  infoTimer = window.setTimeout(() => box.classList.add("is-hidden"), 7000);
+}
+
+function epCardHtml(e, seasonNumber, current) {
+  const still = tmdbImg(e.still_path, "w300");
+  return `<button class="ep-card${current ? " is-current" : ""}" type="button" data-season="${seasonNumber}" data-ep="${e.episode_number}">
+    <span class="ep-thumb">${still ? `<img src="${still}" alt="" loading="lazy">` : ""}<i>${PLAY_SVG}</i></span>
+    <span class="ep-text"><b>Épisode ${e.episode_number}</b><span>${escapeHtml(e.name || "")}</span></span></button>`;
+}
+
+function renderEpisodePanels() {
+  const r = playerRuntime.currentResource;
+  const next = document.getElementById("next-cards");
+  if (!r || !next) return;
+  if (r.type === "tv") {
+    const here = playerRuntime.seasonEpisodes[r.saison] || [];
+    const upcoming = here.filter((e) => e.episode_number > Number(r.episode)).slice(0, 6);
+    const current = here.find((e) => e.episode_number === Number(r.episode));
+    const cards = [];
+    if (current) cards.push(epCardHtml(current, r.saison, true));
+    upcoming.forEach((e) => cards.push(epCardHtml(e, r.saison, false)));
+    const follow = findNextEpisode();
+    if (!upcoming.length && follow && !follow.episode) cards.push(`<button class="ep-card" type="button" data-season="${follow.season}" data-ep="1"><span class="ep-thumb"><i>${PLAY_SVG}</i></span><span class="ep-text"><b>Saison ${follow.season}</b><span>Épisode 1</span></span></button>`);
+    next.innerHTML = cards.length ? cards.join("") : '<p class="wp-empty">Chargement des épisodes…</p>';
+    const shown = Number(seasonSelect.value) || Number(r.saison);
+    const list = playerRuntime.seasonEpisodes[shown] || [];
+    const grid = document.getElementById("episode-cards");
+    if (grid) grid.innerHTML = list.map((e) => epCardHtml(e, shown, shown === Number(r.saison) && e.episode_number === Number(r.episode))).join("");
+    document.getElementById("see-season").hidden = !list.length;
+  } else {
+    next.innerHTML = playerRuntime.recos.length
+      ? playerRuntime.recos.map((m) => `<button class="ep-card rec-card" type="button" data-movie="${m.id}" data-title="${escapeHtml(getMediaTitle(m))}" data-poster="${escapeHtml(m.poster_path || "")}"><span class="ep-thumb">${m.backdrop_path || m.poster_path ? `<img src="${tmdbImg(m.backdrop_path || m.poster_path, "w300")}" alt="" loading="lazy">` : ""}<i>${PLAY_SVG}</i></span><span class="ep-text"><b>${escapeHtml(getMediaTitle(m))}</b><span>${escapeHtml(getYear(m) || "")}</span></span></button>`).join("")
+      : '<p class="wp-empty">Aucune recommandation pour le moment.</p>';
+  }
+}
+
+function renderInfoPanels() {
+  const info = playerMeta.info;
+  if (!info) return;
+  const body = document.getElementById("info-body");
+  const tags = (info.genres || []).map((g) => `<span>${escapeHtml(g.name)}</span>`).join("");
+  const score = info.vote_average ? `<span>★ ${info.vote_average.toFixed(1)} / 10</span>` : "";
+  const year = (info.release_date || info.first_air_date || "").slice(0, 4);
+  body.innerHTML = `<div class="wp-tags">${year ? `<span>${year}</span>` : ""}${score}${tags}</div><p>${escapeHtml(info.overview || "Aucun synopsis disponible.")}</p>`;
+
+  const dl = document.getElementById("details-body");
+  const rows = [];
+  const add = (k, v) => { if (v) rows.push(`<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`); };
+  add("Titre original", info.original_title || info.original_name);
+  if (playerMeta.type === "tv") {
+    add("Première diffusion", info.first_air_date);
+    add("Saisons", info.number_of_seasons ? `${info.number_of_seasons} saison(s) · ${info.number_of_episodes || "?"} épisodes` : "");
+    add("Statut", info.status);
+    add("Créé par", (info.created_by || []).map((c) => c.name).join(", "));
+  } else {
+    add("Sortie", info.release_date);
+    add("Durée", info.runtime ? `${info.runtime} min` : "");
+    const director = ((info.credits && info.credits.crew) || []).find((c) => c.job === "Director");
+    add("Réalisateur", director && director.name);
+  }
+  try { add("Langue d’origine", info.original_language ? new Intl.DisplayNames(["fr"], { type: "language" }).of(info.original_language) : ""); } catch { /* ignoré */ }
+  add("Pays", (info.production_countries || []).map((c) => c.name).join(", ") || (info.origin_country || []).join(", "));
+  add("Distribution", ((info.credits && info.credits.cast) || []).slice(0, 8).map((c) => c.name).join(", "));
+  add("Production", (info.production_companies || []).slice(0, 3).map((c) => c.name).join(", "));
+  dl.innerHTML = rows.join("") || "<dt>Détails</dt><dd>Aucune information disponible.</dd>";
+}
+
+function initWatchTabs() {
+  const tabs = document.querySelectorAll(".wt[data-tab]");
+  const show = (name) => {
+    tabs.forEach((t) => { const on = t.dataset.tab === name; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
+    document.querySelectorAll(".wp").forEach((panel) => { panel.hidden = panel.dataset.panel !== name; });
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.tab)));
+  document.getElementById("see-season")?.addEventListener("click", () => {
+    show("episodes");
+    document.querySelector(".watch-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  // Clic sur une carte : la lecture démarre aussitôt.
+  document.querySelector(".watch-panels")?.addEventListener("click", async (event) => {
+    const movie = event.target.closest("[data-movie]");
+    if (movie) {
+      openPlayer({ id: Number(movie.dataset.movie), type: "movie", title: movie.dataset.title, poster: movie.dataset.poster });
+      return;
+    }
+    const card = event.target.closest(".ep-card[data-ep]");
+    if (!card) return;
+    const r = playerRuntime.currentResource;
+    if (!r) return;
+    const season = Number(card.dataset.season), episode = Number(card.dataset.ep);
+    if (Number(seasonSelect.value) !== season || !playerRuntime.availableEpisodes.includes(episode)) {
+      seasonSelect.value = String(season);
+      await loadSeasonEpisodes(r.id, season, false);
+    }
+    episodeSelect.value = String(episode);
+    chargerFluxMedia("tv", r.id, season, episode);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 function setSelectOptions(select, options, placeholder) {
@@ -1220,8 +1506,10 @@ async function loadTvSeasons(id) {
   showPlayerMessage("Chargement des saisons", "Vérification des saisons de cette série…");
 
   try {
-    const show = await fetchTmdb(`/tv/${encodeURIComponent(id)}?language=${PM.tmdbLang()}`);
+    const show = await fetchTmdb(`/tv/${encodeURIComponent(id)}?language=${PM.tmdbLang()}&append_to_response=credits`);
     noteMeta(show);
+    playerMeta.info = show;
+    renderInfoPanels();
     const seasons = (show.seasons || []).filter((season) =>
       Number.isInteger(season.season_number)
       && season.season_number >= 0
@@ -1259,7 +1547,7 @@ async function loadSeasonEpisodes(id, seasonNumber, autoplay) {
   loadEpisodeButton.disabled = true;
   setSelectOptions(episodeSelect, [], "Chargement…");
   updatePlayerStatus(`Chargement des épisodes de la saison ${seasonNumber}…`);
-  showPlayerMessage("Chargement des épisodes", `Vérification des épisodes disponibles de la saison ${seasonNumber}…`);
+  if (autoplay) showPlayerMessage("Chargement des épisodes", `Vérification des épisodes disponibles de la saison ${seasonNumber}…`);
 
   try {
     const data = await fetchTmdb(`/tv/${encodeURIComponent(id)}/season/${encodeURIComponent(seasonNumber)}?language=${PM.tmdbLang()}`);
@@ -1271,6 +1559,7 @@ async function loadSeasonEpisodes(id, seasonNumber, autoplay) {
       && (!episode.air_date || episode.air_date <= today)
     );
     playerRuntime.availableEpisodes = episodes.map((episode) => episode.episode_number);
+    playerRuntime.seasonEpisodes[seasonNumber] = episodes;
     episodes.forEach((episode) => { playerRuntime.runtimes[`${seasonNumber}-${episode.episode_number}`] = episode.runtime; });
     setSelectOptions(episodeSelect, episodes.map((episode) => ({
       value: episode.episode_number,
@@ -1293,8 +1582,9 @@ async function loadSeasonEpisodes(id, seasonNumber, autoplay) {
       chargerFluxMedia("tv", id, seasonNumber, Number(episodeSelect.value));
     } else {
       updatePlayerStatus(`Saison ${seasonNumber} · ${episodes.length} épisode(s) disponible(s)`);
-      showPlayerMessage("Choisissez un épisode", "Sélectionnez un épisode disponible, puis lancez la lecture.");
     }
+    fillWatchHeader();
+    renderEpisodePanels();
   } catch (error) {
     if (requestId !== playerRuntime.selectionRequestId) return;
     setSelectOptions(episodeSelect, [], "Épisodes indisponibles");
@@ -1311,7 +1601,12 @@ const nextUpBox = document.getElementById("next-up");
 let nextTimer = null;
 let nextMovie = null;
 
-function hideNextUp() { if (nextUpBox) nextUpBox.hidden = true; }
+let nextCountdown = null;
+function hideNextUp() {
+  window.clearInterval(nextCountdown);
+  nextCountdown = null;
+  if (nextUpBox) nextUpBox.hidden = true;
+}
 
 function findNextEpisode() {
   const r = playerRuntime.currentResource;
@@ -1338,13 +1633,18 @@ function refreshNextButton() {
 async function loadMovieExtras(id) {
   try {
     const [info, reco] = await Promise.all([
-      fetchTmdb(`/movie/${encodeURIComponent(id)}?language=${PM.tmdbLang()}`),
+      fetchTmdb(`/movie/${encodeURIComponent(id)}?language=${PM.tmdbLang()}&append_to_response=credits`),
       fetchTmdb(`/movie/${encodeURIComponent(id)}/recommendations?language=${PM.tmdbLang()}`)
     ]);
     playerRuntime.movieRuntime = Number(info.runtime) || 0;
     noteMeta(info);
-    const pick = (reco.results || []).find((m) => m.poster_path);
-    nextMovie = pick ? { id: pick.id, title: getMediaTitle(pick), type: "movie" } : null;
+    playerMeta.info = info;
+    playerRuntime.recos = (reco.results || []).filter((m) => m.poster_path).slice(0, 12);
+    renderInfoPanels();
+    fillWatchHeader();
+    renderEpisodePanels();
+    const pick = playerRuntime.recos[0];
+    nextMovie = pick ? { id: pick.id, title: getMediaTitle(pick), type: "movie", poster: pick.poster_path || "", thumb: pick.backdrop_path || pick.poster_path || "" } : null;
     refreshNextButton();
     scheduleNextUp();
   } catch { /* pas de suggestion */ }
@@ -1358,17 +1658,51 @@ function scheduleNextUp() {
   const minutes = r.type === "tv"
     ? (playerRuntime.runtimes[`${r.saison}-${r.episode}`] || 42)
     : (playerRuntime.movieRuntime || 100);
-  // Les lecteurs externes ne disent pas quand la vidéo se termine : on propose la suite
-  // peu avant la fin prévue (durée TMDB). Le bouton « suivant » reste disponible à tout moment.
-  const delay = Math.max(1000, (minutes - 3) * 60000 - (Date.now() - playerRuntime.startedAt));
-  nextTimer = window.setTimeout(showNextUp, delay);
+  // Certains lecteurs préviennent de la fin (voir handlePlayerEvent) : la suite démarre alors toute seule.
+  // Pour les autres, on ne peut pas savoir si la vidéo est en pause : on propose simplement la suite peu avant la fin prévue.
+  const delay = Math.max(1000, (minutes - 2) * 60000 - (Date.now() - playerRuntime.startedAt));
+  nextTimer = window.setTimeout(() => { if (!playerRuntime.hasEvents) showNextUp(false); }, delay);
 }
 
-function showNextUp() {
-  if (!nextUpBox || !hasNext()) return;
+function startAutoNext() {
+  if (PM.settings.get().autoNext === false || playerRuntime.nextCancelled || nextCountdown || !hasNext()) return;
+  showNextUp(true);
+}
+
+function showNextUp(auto = false) {
+  if (!nextUpBox || !hasNext() || playerRuntime.nextCancelled) return;
   const r = playerRuntime.currentResource;
+  let still = "", name = "";
+  if (r.type === "tv") {
+    const follow = findNextEpisode();
+    const list = playerRuntime.seasonEpisodes[follow.season] || [];
+    const ep = follow.episode ? list.find((e) => e.episode_number === follow.episode) : null;
+    still = ep ? tmdbImg(ep.still_path, "w300") : "";
+    name = follow.episode ? `Saison ${follow.season} • Épisode ${follow.episode}${ep && ep.name ? " · " + ep.name : ""}` : `Saison ${follow.season}`;
+  } else if (nextMovie) {
+    still = tmdbImg(nextMovie.thumb, "w300");
+    name = nextMovie.title;
+  }
   document.getElementById("next-up-title").textContent = r.type === "tv" ? PM.tr("Regarder l’épisode suivant") : PM.tr("Regarder le film suivant");
+  document.getElementById("next-up-name").textContent = name;
+  const thumb = document.getElementById("next-up-thumb");
+  thumb.hidden = !still;
+  if (still) thumb.src = still;
+  const count = document.getElementById("next-up-count");
   nextUpBox.hidden = false;
+  window.clearInterval(nextCountdown);
+  nextCountdown = null;
+  if (auto) {
+    let left = 10;
+    count.textContent = `Lecture dans ${left} s`;
+    nextCountdown = window.setInterval(() => {
+      left -= 1;
+      if (left <= 0) { window.clearInterval(nextCountdown); nextCountdown = null; playNext(); }
+      else count.textContent = `Lecture dans ${left} s`;
+    }, 1000);
+  } else {
+    count.textContent = "Bientôt terminé ?";
+  }
 }
 
 async function playNext() {
@@ -1385,6 +1719,7 @@ async function playNext() {
   if (next.episode) {
     episodeSelect.value = String(next.episode);
     chargerFluxMedia("tv", r.id, next.season, next.episode);
+    document.querySelector(".cinema-frame")?.focus?.();
   } else {
     seasonSelect.value = String(next.season);
     await loadSeasonEpisodes(r.id, next.season, true);

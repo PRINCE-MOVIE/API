@@ -11,39 +11,77 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Archivo:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="style.css?v=4">
   <link rel="stylesheet" href="login.css?v=4">
-  <link rel="stylesheet" href="auth.css?v=4">
   <script src="config.js?v=4" defer></script>
   <script src="auth.js?v=5" defer></script>
-  <script src="login.js?v=5" defer></script>
+  <script src="profiles.js?v=1" defer></script>
   <link rel="stylesheet" href="theme.css?v=1">
   <link rel="stylesheet" href="polish.css?v=1">
+  <link rel="stylesheet" href="profiles.css?v=1">
 </head>
-<body class="login-body auth-body" data-page="profiles">
-  <div class="wall" id="wall" aria-hidden="true"></div>
-  <div class="orb orb-a" aria-hidden="true"></div><div class="orb orb-b" aria-hidden="true"></div>
-  <div class="auth-shell is-wide">
-    <aside class="auth-side" aria-hidden="true">
-      <img src="logo-full.svg" alt="" width="220" height="70">
-      <h2>Films et séries,<br>sans limites.</h2>
-      <ul>
-        <li><b>Des milliers de titres</b><span>Films, séries et animés en français, anglais et plus.</span></li>
-        <li><b>Reprenez où vous étiez</b><span>Votre historique et vos favoris vous suivent.</span></li>
-        <li><b>Un profil à votre image</b><span>Plus de 100 avatars : animés, stars et mascottes.</span></li>
-      </ul>
-    </aside>
-    <main class="auth-main">
-      <a class="auth-logo-mobile" href="login.html"><img src="logo-full.svg" alt="PRINCE MOVIE" width="170" height="54"></a>
-      <section class="card card-wide">
-        <p class="step" id="profile-step">Étape 2 sur 2</p>
-        <h1>Qui regarde ?</h1>
-        <p class="lead">Choisissez votre profil. Vous pourrez le changer à tout moment dans les paramètres.</p>
-        <div class="tabs" role="tablist" id="profile-tabs"></div>
-        <div class="profile-grid" id="profile-grid"></div>
-        <button class="cta" id="profile-next" type="button" disabled>Commencer</button>
-        <p class="switch" id="profile-cancel" hidden><a id="profile-back" href="index.html">Annuler</a></p>
-      </section>
-      <p class="auth-foot">Créé par PrinceTech X OX-tech</p>
-    </main>
-  </div>
+<body class="prof-body" data-page="profiles">
+  <div class="prof-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="prof-top">
+    <a class="prof-logo" href="index.html" aria-label="PRINCE MOVIE"><img src="logo-full.svg" alt="" width="170" height="54"></a>
+    <a class="prof-settings" href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.600-2-3.400-2.400 1a7.500 7.500 0 0 0-2.600-1.500L14 2.500h-4l-.4 2.500A7.500 7.500 0 0 0 7 6.500l-2.400-1-2 3.400 2 1.600a7.700 7.700 0 0 0 0 3l-2 1.600 2 3.400 2.400-1a7.500 7.500 0 0 0 2.600 1.500l.4 2.500h4l.4-2.500a7.500 7.500 0 0 0 2.600-1.500l2.400 1 2-3.400Z"/></svg><span>Paramètres</span></a>
+  </header>
+
+  <main class="prof-main">
+    <p class="step" id="profile-step" hidden>Étape 2 sur 2</p>
+    <h1>Sélection de profil</h1>
+    <p class="prof-lead">Qui regarde ?</p>
+    <div class="prof-row" id="prof-row" role="radiogroup" aria-label="Profils"></div>
+    <button class="prof-go" id="profile-next" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Commencer</span></button>
+    <button class="prof-manage" id="prof-manage" type="button" aria-pressed="false">Gérer les profils</button>
+    <p class="switch prof-cancel" id="profile-cancel" hidden><a id="profile-back" href="index.html">Annuler</a></p>
+    <p class="prof-foot">Créé par PrinceTech X OX-tech</p>
+  </main>
+
+  <dialog class="prof-dialog" id="prof-dialog" aria-labelledby="pd-title">
+    <!-- Vue 1 : créer / modifier -->
+    <section class="pd-view" data-view="edit">
+      <h2 id="pd-title">Créer un profil</h2>
+      <div class="pd-preview" id="pd-preview"></div>
+      <label class="pd-label" for="pd-name">Nom du profil</label>
+      <input class="pd-input" id="pd-name" type="text" maxlength="16" autocomplete="off" placeholder="Ex. John">
+      <div class="pd-choices">
+        <button class="pd-choice" id="pd-library" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg><span>Bibliothèque d’avatars</span></button>
+        <button class="pd-choice" id="pd-gallery" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Depuis la galerie</span></button>
+      </div>
+      <input id="pd-file" type="file" accept="image/*" hidden>
+      <p class="pd-error" id="pd-error" role="alert" hidden></p>
+      <div class="pd-actions">
+        <button class="pd-btn pd-danger" id="pd-delete" type="button" hidden>Supprimer</button>
+        <span class="pd-spacer"></span>
+        <button class="pd-btn" id="pd-cancel" type="button">Annuler</button>
+        <button class="pd-btn pd-primary" id="pd-save" type="button">Enregistrer</button>
+      </div>
+    </section>
+
+    <!-- Vue 2 : bibliothèque -->
+    <section class="pd-view" data-view="library" hidden>
+      <h2>Choisir un avatar</h2>
+      <div class="tabs pd-tabs" id="pd-tabs" role="tablist"></div>
+      <div class="pd-grid" id="pd-grid"></div>
+      <div class="pd-actions"><button class="pd-btn" id="pd-lib-back" type="button">Retour</button></div>
+    </section>
+
+    <!-- Vue 3 : recadrage -->
+    <section class="pd-view" data-view="crop" hidden>
+      <h2>Recadrer la photo</h2>
+      <p class="pd-hint">Déplacez l’image pour la placer, puis ajustez le zoom.</p>
+      <div class="crop-stage" id="crop-stage"><canvas id="crop-canvas" width="640" height="640"></canvas><span class="crop-grid" aria-hidden="true"></span></div>
+      <div class="crop-tools">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m20 20-5-5M8 10.500h5"/></svg>
+        <input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m20 20-5-5M8 10.500h5M10.500 8v5"/></svg>
+        <button class="pd-icon" id="crop-rotate" type="button" aria-label="Pivoter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v4h-4"/></svg></button>
+      </div>
+      <div class="pd-actions">
+        <button class="pd-btn" id="crop-back" type="button">Retour</button>
+        <span class="pd-spacer"></span>
+        <button class="pd-btn pd-primary" id="crop-ok" type="button">Valider</button>
+      </div>
+    </section>
+  </dialog>
 </body>
 </html>

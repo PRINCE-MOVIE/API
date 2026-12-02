@@ -17,7 +17,11 @@ const CONFIG = {
   // Langue par défaut des sous-titres demandés aux lecteurs (code ISO 639-1)
   DEFAULT_SUB_LANG: "fr",
 
-  // Sources de lecture. Une simple URL suffit pour les lecteurs de type /embed/movie/ID.
+  // Lecteurs. Le site n'affiche plus « Source 1, 2, 3 » : il propose des LANGUES.
+  //   audio: "fr"  → lecteur en français (VF) : il sert quand l'utilisateur choisit « Français (VF) »
+  //   audio: "vo"  → lecteur en version originale avec sous-titres au choix (français, anglais, espagnol…)
+  // Dans une même langue, les lecteurs sont essayés dans l'ordre de cette liste (le premier est le principal).
+  // Une simple URL suffit pour les lecteurs de type /embed/movie/ID.
   // PUBLICITÉS : par défaut le lecteur est « sandboxé » (pop-ups bloqués).
   //   sandbox: false  → la source garde ses publicités (c'est le cas des sources 1, 2, 3, 4, 6 et 7)
   //   (pas de sandbox:false) → publicités bloquées (source 5 : Vidzy uniquement)
@@ -30,6 +34,7 @@ const CONFIG = {
     // SANS publicités : on ne met pas sandbox:false ici.
     {
       name: "Vidzy (VF)",
+      audio: "fr",
       url: "https://vidzy.org",
       movie: "/movie/{id}",
       tv: "/serie/{id}/{season}/{episode}",
@@ -40,6 +45,7 @@ const CONFIG = {
     // si elle ne répond plus, remplacez seulement "url" par l'adresse actuelle du service.
     {
       name: "Frembed (FR)",
+      audio: "fr",
       url: "https://frembed.work",
       movie: "/api/film.php?id={id}",
       tv: "/api/serie.php?id={id}&sa={season}&epi={episode}",

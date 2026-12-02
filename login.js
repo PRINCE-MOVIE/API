@@ -92,44 +92,4 @@
     });
   }
 
-  // ----- Profil -----
-  if (page === "profiles") {
-    let kind = PM.me.profile?.kind || "anime";
-    let picked = PM.me.profile || null;
-    const grid = $("profile-grid"), next = $("profile-next"), tabs = $("profile-tabs");
-    if (finished) { $("profile-cancel").hidden = false; $("profile-back").href = safeNext() || "settings.html"; $("profile-step").hidden = true; next.textContent = PM.tr("Enregistrer"); }
-    tabs.innerHTML = PM.PROFILE_KINDS.map(([k, label]) => `<button class="tab-btn${k === kind ? " is-active" : ""}" type="button" data-kind="${k}" role="tab">${label}</button>`).join("");
-    const short = (name) => (/^(Son|Monkey|Portgas|Nico|Roronoa|Ryomen|Satoru|Light|Kyojuro)/.test(name) ? name.split(" ").pop() : name.split(" ")[0]);
-    function draw() {
-      grid.innerHTML = PM.PROFILES[kind].map(([name, c, emoji]) => {
-        const p = { name, kind, c, emoji: emoji || "" };
-        const on = picked && picked.name === name && picked.kind === kind;
-        return `<button class="profile-card${on ? " is-picked" : ""}" type="button" data-name="${PM.esc(name)}" data-c="${c}">${PM.avatarHtml(p)}<span>${PM.esc(emoji ? name : short(name))}</span></button>`;
-      }).join("");
-      PM.translateDom(grid);
-      PM.hydrateAvatars(grid);
-    }
-    tabs.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-kind]");
-      if (!b) return;
-      kind = b.dataset.kind;
-      tabs.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("is-active", x === b));
-      draw();
-    });
-    grid.addEventListener("click", (e) => {
-      const card = e.target.closest(".profile-card");
-      if (!card) return;
-      const img = card.querySelector(".av img");
-      picked = { name: card.dataset.name, kind, c: card.dataset.c, img: img ? img.getAttribute("src") : "" };
-      grid.querySelectorAll(".profile-card").forEach((c) => c.classList.toggle("is-picked", c === card));
-      next.disabled = false;
-    });
-    next.disabled = !picked;
-    next.addEventListener("click", async () => {
-      next.disabled = true;
-      await PM.auth.save({ profile: picked });
-      location.replace(safeNext() || (finished ? "settings.html" : "index.html"));
-    });
-    draw();
-  }
 })();

@@ -39,7 +39,7 @@
         <a href="#language"><span class="lang-mini"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5Z"/></svg></span>Langue</a>
         <a href="#playback">Lecture</a>
         <a href="#library">Favoris &amp; historique</a>
-        <a href="#admin" id="nav-admin" hidden> Administrateur</a>
+        <a href="#admin" id="nav-admin" hidden>👑 Administrateur</a>
         <a href="#danger">Zone sensible</a>
       </nav>
 
@@ -86,14 +86,12 @@
         <section class="s-card" id="playback">
           <h2>Lecture</h2>
           <p class="s-desc">Comportement du lecteur vidéo.</p>
-          <label class="s-line"><span><strong>Sous-titres par défaut</strong><small>Demandés aux sources qui les proposent.</small></span>
+          <label class="s-line"><span><strong>Langue de lecture par défaut</strong><small>Français (VF) si le titre existe en français, sinon version originale sous-titrée.</small></span>
             <select id="set-sub">
               <option value="">Selon ma langue</option>
-              <option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="pt">Portugais</option>
-              <option value="off">Aucun (VO)</option>
+              <option value="vf">Français (VF)</option><option value="fr">VOSTFR · sous-titres français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option>
+              <option value="off">Version originale sans sous-titres</option>
             </select></label>
-          <label class="s-line"><span><strong>Source préférée</strong><small>Utilisée en premier à l’ouverture d’un titre.</small></span>
-            <select id="set-source"></select></label>
           <label class="s-line s-switch"><span><strong>Proposer l’épisode suivant</strong><small>Affiche une invitation à enchaîner.</small></span>
             <input type="checkbox" id="set-next" role="switch"></label>
           <label class="s-line s-switch"><span><strong>Mémoriser ce que je regarde</strong><small>Alimente « Reprendre la lecture ».</small></span>
@@ -112,7 +110,7 @@
         </section>
 
         <section class="s-card s-admin" id="admin" hidden>
-          <h2> Administrateur</h2>
+          <h2>👑 Administrateur</h2>
           <p class="s-desc">Visible uniquement par les e-mails listés dans <code>ADMIN_EMAILS</code> (config.js).</p>
           <div class="stat-row">
             <div class="stat"><b id="adm-count">…</b><span>Utilisateurs inscrits</span></div>
