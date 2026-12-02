@@ -5,6 +5,8 @@
   // Modifiez cette liste pour publier une annonce : id unique, titre, texte, date (AAAA-MM-JJ), lien facultatif.
   // Les notifications déjà lues sont mémorisées sur l'appareil de chaque visiteur.
   var ANNOUNCEMENTS = [
+    { id: "2026-12-noel", icon: "star", title: "Joyeux Noël !", text: "Le site s’habille de neige et de lumières pour les fêtes. Vous pouvez les désactiver dans les Paramètres.", date: "2026-12-01", href: "settings.html" },
+    { id: "2026-12-pages", icon: "bell", title: "Nouvelles pages", text: "Centre d’aide, contact, conditions d’utilisation, confidentialité et droits d’auteur sont disponibles en bas du site.", date: "2026-12-02", href: "help.html" },
     { id: "2026-11-bienvenue", icon: "star", title: "Bienvenue sur PRINCE MOVIE", text: "Découvrez les films et séries du moment, ajoutez vos favoris avec le cœur et reprenez où vous vous étiez arrêté.", date: "2026-11-25" },
     { id: "2026-11-catalogue", icon: "movie", title: "Catalogue agrandi", text: "Les rangées affichent désormais beaucoup plus de films et de séries à parcourir.", date: "2026-11-25", href: "index.html" },
     { id: "2026-11-notifs", icon: "bell", title: "Nouveau : les notifications", text: "Retrouvez ici les nouveautés et annonces du site. Touchez une notification pour la marquer comme lue.", date: "2026-11-25" }
