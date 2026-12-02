@@ -1,8 +1,5 @@
 // config.js — PRINCE MOVIE
 const CONFIG = {
-  // Adresse qui reçoit les messages du formulaire Contact (laisser vide pour le désactiver).
-  CONTACT_EMAIL: "",
-
   TMDB_KEY: "e407cf410cc9b42d9c439efe3f9bd2ff", // Clé API TMDB (visible par les visiteurs du site)
 
   // Administrateurs : seuls ces e-mails voient le nombre d'utilisateurs dans le site.

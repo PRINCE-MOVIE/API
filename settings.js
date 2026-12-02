@@ -36,23 +36,19 @@
   const p = me().profile;
   $("s-avatar").innerHTML = PM.avatarHtml(p, "av-xl");
   PM.hydrateAvatars($("s-avatar"));
-  $("s-profile-name").textContent = p.name;
-  $("s-profile-kind").textContent = (PM.PROFILE_KINDS.find((k) => k[0] === p.kind) || [0, ""])[1];
+  $("s-profile-name").textContent = p.label || p.name;
+  $("s-profile-kind").textContent = p.kind === "photo" ? PM.tr("Photo personnelle") : (PM.PROFILE_KINDS.find((k) => k[0] === p.kind) || [0, ""])[1];
   const L = PM.LANGS.find((l) => l.code === PM.lang);
   $("s-lang").textContent = L.name;
 
   // Lecture
   const cfg = typeof CONFIG !== "undefined" ? CONFIG : {};
-  const servers = (cfg.STREAM_SERVERS || []).map((s, i) => `<option value="${i}">Source ${i + 1}${typeof s === "object" && s.name ? " · " + PM.esc(s.name) : ""}</option>`);
-  $("set-source").innerHTML = servers.join("");
   const st = PM.settings.get();
   $("set-sub").value = st.subLang || "";
-  $("set-source").value = String(st.source || 0);
   $("set-next").checked = st.autoNext !== false;
   $("set-remember").checked = st.remember !== false;
   const saved = () => flash("set-msg", "Réglages enregistrés.");
   $("set-sub").addEventListener("change", () => { PM.settings.set({ subLang: $("set-sub").value }); saved(); });
-  $("set-source").addEventListener("change", () => { PM.settings.set({ source: Number($("set-source").value) }); saved(); });
   $("set-next").addEventListener("change", () => { PM.settings.set({ autoNext: $("set-next").checked }); saved(); });
   $("set-remember").addEventListener("change", () => { PM.settings.set({ remember: $("set-remember").checked }); saved(); });
 
