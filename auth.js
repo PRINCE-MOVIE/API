@@ -398,6 +398,7 @@
         if (c.includes("popup-closed") || c.includes("cancelled-popup")) throw fail("Connexion Google annulée.");
         if (c.includes("popup-blocked") || c.includes("operation-not-supported")) { await fb.auth.signInWithRedirect(provider); return null; }
         if (c.includes("unauthorized-domain")) throw fail("Ce site n’est pas encore autorisé dans Firebase (Authentication → Paramètres → Domaines autorisés).");
+        if (c.includes("configuration-not-found")) throw fail("Firebase Authentication n’est pas encore activé : console Firebase → Authentication → Commencer, puis activez Google dans Méthode de connexion.");
         if (c.includes("operation-not-allowed")) throw fail("Google n’est pas encore activé dans Firebase (Authentication → Méthode de connexion).");
         if (c.includes("unavailable") || c.includes("network-request-failed")) throw fail("Connexion impossible : vérifiez internet, ou ouvrez le site dans Chrome.");
         if (c.includes("web-storage-unsupported") || c.includes("operation-not-supported")) throw fail("Ce navigateur bloque la connexion Google : ouvrez le site directement dans Chrome.");
