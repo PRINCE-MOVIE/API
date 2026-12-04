@@ -141,6 +141,9 @@
   };
 
   let me = null;
+  // Copie locale du compte : permet d'afficher les pages tout de suite, sans attendre Firebase.
+  const CACHE = "pm:lastuser";
+  const cacheMe = () => { if (FB) store.set(CACHE, me && me.uid ? me : null); };
   let langCode = store.get("pm:lang") || "fr";
   const LI = () => Math.max(0, LANGS.findIndex((l) => l.code === langCode));
   const tr = (s) => {
@@ -333,13 +336,29 @@
     return { ...saved, uid: u.uid };
   }
 
+  // Démarrage de Firebase (en arrière-plan quand une copie locale existe).
+  const fbBoot = FB ? (async () => {
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+    await loadScript(base + "app-compat.js");
+    await Promise.all([loadScript(base + "auth-compat.js"), loadScript(base + "firestore-compat.js")]);
+    firebase.initializeApp(FB); fb.auth = firebase.auth(); fb.db = firebase.firestore();
+    await new Promise((res) => { const off = fb.auth.onAuthStateChanged(async (u) => { off(); try { me = u ? await fbUserDoc(u) : null; } catch { /* ignoré */ } res(); }); });
+    cacheMe();
+  })() : null;
+
   const ready = (async () => {
     if (!FB) { const e = store.get("pm:session"); me = e && users()[e] ? users()[e] : null; }
     else {
-      const base = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-      await loadScript(base + "app-compat.js"); await loadScript(base + "auth-compat.js"); await loadScript(base + "firestore-compat.js");
-      firebase.initializeApp(FB); fb.auth = firebase.auth(); fb.db = firebase.firestore();
-      await new Promise((res) => { const off = fb.auth.onAuthStateChanged(async (u) => { off(); try { if (u) me = await fbUserDoc(u); } catch { /* ignoré */ } res(); }); });
+      const cached = store.get(CACHE);
+      if (cached && cached.uid && cached.email) {
+        // Affichage immédiat : on vérifie la session en tâche de fond.
+        me = cached;
+        fbBoot.then(() => {
+          if (!me && !(document.body && document.body.classList.contains("login-body"))) location.replace("login.html");
+        });
+      } else {
+        await fbBoot;
+      }
     }
     if (me?.lang) { langCode = me.lang; store.set("pm:lang", langCode); }
   })();
@@ -359,6 +378,7 @@
 
   const auth = {
     async signUp(email, pw, name) {
+      if (FB) await fbBoot;
       email = email.trim().toLowerCase(); checkInput(email, pw);
       name = (name || "").trim() || email.split("@")[0];
       if (!FB) {
@@ -370,29 +390,31 @@
         try {
           const cred = await fb.auth.createUserWithEmailAndPassword(email, pw);
           await cred.user.updateProfile({ displayName: name });
-          me = await fbUserDoc(cred.user, name);
+          me = await fbUserDoc(cred.user, name); cacheMe();
         } catch (e) { throw fbError(e); }
       }
       return me;
     },
     async signIn(email, pw) {
+      if (FB) await fbBoot;
       email = email.trim().toLowerCase(); checkInput(email);
       if (!FB) {
         const u = users()[email];
         if (!u || u.hash !== (await sha(pw))) throw fail("E-mail ou mot de passe incorrect.");
         me = u; store.set("pm:session", email);
       } else {
-        try { const cred = await fb.auth.signInWithEmailAndPassword(email, pw); me = await fbUserDoc(cred.user); }
+        try { const cred = await fb.auth.signInWithEmailAndPassword(email, pw); me = await fbUserDoc(cred.user); cacheMe(); }
         catch (e) { throw fbError(e); }
       }
       if (me.lang) { langCode = me.lang; store.set("pm:lang", langCode); }
       return me;
     },
     async google() {
+      if (FB) await fbBoot;
       if (!FB) throw fail("La connexion Google demande Firebase : collez d’abord votre configuration Firebase dans config.js.");
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      try { const cred = await fb.auth.signInWithPopup(provider); me = await fbUserDoc(cred.user); }
+      try { const cred = await fb.auth.signInWithPopup(provider); me = await fbUserDoc(cred.user); cacheMe(); }
       catch (e) {
         const c = e.code || "";
         if (c.includes("popup-closed") || c.includes("cancelled-popup")) throw fail("Connexion Google annulée.");
@@ -409,6 +431,7 @@
       return me;
     },
     async reset(email) {
+      if (FB) await fbBoot;
       email = email.trim().toLowerCase(); checkInput(email);
       if (!FB) {
         if (!users()[email]) throw fail("Aucun compte trouvé avec cet e-mail.");
@@ -418,11 +441,13 @@
       return "sent";
     },
     async signOut() {
+      if (FB) await fbBoot;
       if (FB) await fb.auth.signOut(); else store.set("pm:session", null);
-      me = null; location.replace("login.html");
+      me = null; cacheMe(); location.replace("login.html");
     },
     async save(patch) {
-      me = { ...me, ...patch };
+      me = { ...me, ...patch }; cacheMe();
+      if (FB) await fbBoot;
       if (patch.lang) { langCode = patch.lang; store.set("pm:lang", langCode); }
       if (!FB) { const all = users(); all[me.email] = me; store.set("pm:users", all); }
       else if (fb.local) { const { uid, ...rest } = me; store.set(`pm:fbuser:${uid}`, rest); }
@@ -432,6 +457,7 @@
       }
     },
     async changePassword(oldPw, newPw) {
+      if (FB) await fbBoot;
       if (newPw.length < 6) throw fail("Mot de passe : 6 caractères minimum.");
       if (!FB) {
         if (me.hash !== (await sha(oldPw))) throw fail("E-mail ou mot de passe incorrect.");
@@ -445,21 +471,24 @@
       }
     },
     async deleteAccount() {
+      if (FB) await fbBoot;
       if (!FB) { const all = users(); delete all[me.email]; store.set("pm:users", all); store.set("pm:session", null); }
       else {
         if (!fb.local) { try { await within(fb.db.doc(`users/${me.uid}`).delete()); } catch { /* ignoré */ } }
         store.set(`pm:fbuser:${me.uid}`, null);
         await fb.auth.currentUser.delete();
       }
-      me = null; location.replace("login.html");
+      me = null; cacheMe(); location.replace("login.html");
     },
     async listUsers() {
+      if (FB) await fbBoot;
       if (!FB) return Object.values(users()).map((u) => ({ email: u.email, name: u.name, created: u.created, profile: u.profile }));
       if (fb.local) return [{ email: me.email, name: me.name, created: me.created, profile: me.profile }];
       try { return (await within(fb.db.collection("users").get())).docs.map((d) => d.data()); }
       catch { return [{ email: me.email, name: me.name, created: me.created, profile: me.profile }]; }
     },
     async countUsers() {
+      if (FB) await fbBoot;
       if (!FB) return Object.keys(users()).length;
       if (fb.local) return 1;
       try { return (await within(fb.db.collection("users").get())).size; } catch { return 1; }
