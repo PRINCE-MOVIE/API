@@ -387,7 +387,12 @@
         if (c.includes("popup-blocked") || c.includes("operation-not-supported")) { await fb.auth.signInWithRedirect(provider); return null; }
         if (c.includes("unauthorized-domain")) throw fail("Ce site n’est pas encore autorisé dans Firebase (Authentication → Paramètres → Domaines autorisés).");
         if (c.includes("operation-not-allowed")) throw fail("Google n’est pas encore activé dans Firebase (Authentication → Méthode de connexion).");
-        throw fbError(e);
+        if (c.includes("permission-denied")) throw fail("Firestore bloque l’accès : publiez les règles de sécurité (Firestore Database → Règles).");
+        if (c.includes("not-found") || c.includes("failed-precondition")) throw fail("La base Firestore n’est pas créée : Firestore Database → Créer une base de données.");
+        if (c.includes("unavailable") || c.includes("network-request-failed")) throw fail("Connexion impossible : vérifiez internet, ou ouvrez le site dans Chrome.");
+        if (c.includes("web-storage-unsupported") || c.includes("operation-not-supported")) throw fail("Ce navigateur bloque la connexion Google : ouvrez le site directement dans Chrome.");
+        if (c.includes("api-key") || c.includes("invalid-app")) throw fail("Configuration Firebase incorrecte (config.js).");
+        throw fail("Connexion Google impossible (code : " + (c || e.message || "inconnu") + ").");
       }
       if (me.lang) { langCode = me.lang; store.set("pm:lang", langCode); }
       return me;
