@@ -1,0 +1,66 @@
+/* auth.css — connexion, inscription, mot de passe oublié : style PRINCE MOVIE façon Netflix (mauve & noir) */
+body.auth-body { display: block; min-height: 100vh; padding: 0; background: #07030d; color: #fff; }
+
+/* Mur d'affiches plein écran, assombri comme sur Netflix */
+body.auth-body .wall { position: fixed; inset: 0; z-index: 0; transform: none; opacity: .55; gap: 10px; padding: 0 6px; justify-content: center; overflow: hidden; }
+body.auth-body .wall .col { width: clamp(96px, 13vw, 170px); gap: 10px; }
+body.auth-body .wall img, body.auth-body .wall i { border-radius: 6px; }
+body.auth-body::before { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 3, 13, .92) 0%, rgba(7, 3, 13, .45) 22%, rgba(7, 3, 13, .55) 55%, rgba(7, 3, 13, .96) 100%),
+    radial-gradient(900px 520px at 50% 40%, rgba(124, 58, 237, .28), transparent 70%); }
+body.auth-body .orb { z-index: 1; opacity: .22; }
+
+.auth-shell { position: relative; z-index: 2; width: 100%; max-width: none; margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.auth-side { display: none; }
+.auth-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 96px 16px 40px; }
+
+/* Logo en haut à gauche */
+.auth-logo-mobile { position: absolute; top: 22px; left: clamp(20px, 5vw, 56px); display: block; z-index: 3; }
+.auth-logo-mobile img { display: block; height: clamp(38px, 5vw, 52px); width: auto; filter: drop-shadow(0 0 18px rgba(155, 61, 255, .5)); }
+
+/* Carte vitrée */
+body.auth-body .card { width: min(450px, 100%); padding: 52px clamp(26px, 6vw, 62px) 44px; border-radius: 14px; text-align: left;
+  background: rgba(8, 4, 16, .78); border: 1px solid rgba(190, 140, 255, .14);
+  backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .7), 0 0 80px rgba(124, 58, 237, .16); }
+body.auth-body .card h1 { margin: 0 0 8px; font-size: clamp(27px, 4.6vw, 34px); font-weight: 800; letter-spacing: -.02em; }
+body.auth-body .lead { margin: 0 0 26px; color: #b5a8cc; font-size: 15px; line-height: 1.5; }
+
+body.auth-body .f { margin-bottom: 16px; }
+body.auth-body .f > span:first-child { margin-bottom: 7px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: #a99bc4; }
+body.auth-body .f input { height: 54px; padding: 0 16px; border-radius: 8px; font-size: 16px; color: #fff;
+  background: rgba(24, 14, 44, .75); border: 1px solid rgba(255, 255, 255, .22); }
+body.auth-body .f input::placeholder { color: #7f7298; }
+body.auth-body .f input:hover { border-color: rgba(255, 255, 255, .4); }
+body.auth-body .f input:focus { border-color: #b98aff; background: rgba(30, 17, 56, .9); box-shadow: 0 0 0 3px rgba(155, 92, 255, .3); }
+body.auth-body .pw input { padding-right: 52px; }
+body.auth-body .eye { right: 8px; filter: grayscale(1) brightness(1.6); }
+.hint { display: block; margin-top: 6px; font-size: 12px; color: #8d7fa8; }
+
+body.auth-body .cta { height: 54px; margin-top: 10px; padding: 0 18px; border-radius: 8px; font-size: 17px; font-weight: 700;
+  background: linear-gradient(135deg, #a56bff 0%, #7c3aed 55%, #6025c9 100%); box-shadow: 0 10px 28px rgba(124, 58, 237, .42); }
+body.auth-body .cta:hover:not(:disabled) { transform: none; filter: brightness(1.12); box-shadow: 0 14px 34px rgba(139, 61, 255, .55); }
+body.auth-body .cta:active:not(:disabled) { transform: scale(.985); }
+
+.forgot-link { display: block; margin: 4px 0 8px; text-align: center; color: #b5a8cc; font-size: 14px; text-decoration: none; }
+.forgot-link:hover { color: #fff; text-decoration: underline; }
+.switch { margin: 26px 0 0; color: #9f92b8; font-size: 15.5px; }
+.switch a { color: #fff; font-weight: 700; text-decoration: none; }
+.switch a:hover { text-decoration: underline; color: #d9b8ff; }
+body.auth-body .msg { border-radius: 8px; }
+
+/* Pied de page façon Netflix */
+.auth-foot { width: 100%; margin: 0; padding: 26px clamp(20px, 5vw, 56px) 34px; text-align: left; color: #8d7fa8; font-size: 13.5px;
+  background: rgba(5, 2, 10, .72); border-top: 1px solid rgba(190, 140, 255, .1); }
+.auth-foot nav { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 12px; }
+.auth-foot a { color: #8d7fa8; text-decoration: underline; }
+.auth-foot a:hover { color: #fff; }
+.auth-foot p { margin: 0; }
+
+@media (max-width: 740px) {
+  .auth-main { justify-content: flex-start; padding-top: 84px; }
+  body.auth-body .card { padding: 28px 22px 30px; background: rgba(8, 4, 16, .72); }
+  body.auth-body .wall { opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) { body.auth-body .wall .col, body.auth-body .orb { animation: none; } }

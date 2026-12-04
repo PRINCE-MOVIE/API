@@ -10,18 +10,21 @@
   (async function wall() {
     const box = $("wall");
     if (!box) return;
+    const fallback = () => {
+      box.innerHTML = Array.from({ length: 9 }, (_, c) => `<div class="col">${Array.from({ length: 16 }, (_, i) => `<i style="background:linear-gradient(${150 + ((c * 7 + i * 13) % 50)}deg,hsl(${262 + ((c * 11 + i * 17) % 40)} 55% ${14 + ((c + i * 3) % 5) * 3}%),#0c0618)"></i>`).join("")}</div>`).join("");
+    };
     try {
       const key = typeof CONFIG !== "undefined" ? CONFIG.TMDB_KEY : "";
-      if (!key) return;
+      if (!key) { fallback(); return; }
       const r = await fetch(`https://api.themoviedb.org/3/trending/all/week?api_key=${key}`);
       const posters = (await r.json()).results.map((x) => x.poster_path).filter(Boolean);
-      if (!posters.length) return;
+      if (!posters.length) { fallback(); return; }
       const cols = 6, per = Math.max(8, Math.ceil(posters.length / cols));
       box.innerHTML = Array.from({ length: cols }, (_, c) => {
         const one = Array.from({ length: per }, (_, i) => posters[(c * per + i) % posters.length]);
         return `<div class="col">${[...one, ...one].map((p) => `<img src="https://image.tmdb.org/t/p/w185${p}" alt="" loading="lazy">`).join("")}</div>`;
       }).join("");
-    } catch { /* fond dégradé seulement */ }
+    } catch { fallback(); }
   })();
 
   await PM.ready;

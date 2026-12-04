@@ -1,0 +1,41 @@
+/* xmas.css — ambiance de fêtes PRINCE MOVIE : neige douce, poussière dorée, liseré lumineux (mauve, noir & or) */
+.xm-fx { position: fixed; inset: 0; z-index: 44; width: 100%; height: 100%; pointer-events: none; }
+
+/* Liseré lumineux sous le bord haut de l'écran */
+.xm-glow { position: fixed; top: 0; left: 0; right: 0; height: 90px; z-index: 55; pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(255, 214, 120, .13), rgba(168, 85, 247, .08) 45%, transparent 75%); }
+.xm-glow::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #a855f7 18%, #ffd98a 38%, #fff3cf 50%, #ffd98a 62%, #a855f7 82%, transparent 100%);
+  background-size: 200% 100%; animation: xm-shimmer 9s linear infinite; opacity: .9; }
+@keyframes xm-shimmer { to { background-position: -200% 0; } }
+
+/* Étincelle sur le logo */
+.brand { position: relative; }
+.xm-spark { position: absolute; top: -6px; right: -12px; width: 20px; height: 20px; pointer-events: none; color: #ffe3a1;
+  filter: drop-shadow(0 0 6px rgba(255, 214, 120, .9)); animation: xm-twinkle 2.8s ease-in-out infinite; transform-origin: center; }
+.xm-spark.s2 { top: auto; bottom: 2px; right: auto; left: -10px; width: 12px; height: 12px; animation-delay: -1.4s; }
+@keyframes xm-twinkle { 0%, 100% { opacity: .25; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+/* Message de fêtes */
+.xm-greeting { margin: 0 0 10px !important; font-weight: 700; letter-spacing: .06em; font-size: 14px;
+  background: linear-gradient(90deg, #e9d5ff, #ffe3a1 50%, #e9d5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Bouton discret pour couper l'ambiance */
+.xm-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 56; height: 36px; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid rgba(255, 227, 161, .28); border-radius: 999px; color: #f3e8ff; font: 600 12.5px/1 "Poppins", system-ui, sans-serif; cursor: pointer;
+  background: rgba(14, 6, 28, .7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: border-color .2s, background .2s, color .2s; }
+.xm-toggle svg { width: 14px; height: 14px; color: #ffe3a1; }
+.xm-toggle:hover { border-color: rgba(255, 227, 161, .6); background: rgba(40, 18, 76, .8); }
+.xm-toggle:focus-visible { outline: 2px solid #d9b8ff; outline-offset: 2px; }
+body.xm-off .xm-fx, body.xm-off .xm-glow, body.xm-off .xm-spark, body.xm-off .xm-greeting { display: none; }
+body.xm-off .xm-toggle { opacity: .6; }
+body.xm-off .xm-toggle svg { color: #8d7fa8; }
+
+body[data-page="player"] .xm-fx { opacity: .45; }
+
+@media (max-width: 720px) {
+  .xm-toggle { bottom: 78px; right: 10px; height: 34px; }
+  .xm-toggle span { display: none; } .xm-toggle { padding: 0 11px; }
+  .xm-spark { right: -8px; width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .xm-glow::before, .xm-spark { animation: none; } .xm-fx { display: none; } }

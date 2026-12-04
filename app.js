@@ -731,7 +731,7 @@ async function isAvailable(server, resource) {
   let result = null;
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3500);
+    const timer = window.setTimeout(() => controller.abort(), 1500);
     const response = await fetch(url, { headers: { Accept: "application/json" }, signal: controller.signal });
     window.clearTimeout(timer);
     if (response.status === 404) result = false;
@@ -746,10 +746,12 @@ async function isAvailable(server, resource) {
 }
 
 async function chooseServer(resource, group) {
-  for (const entry of serversForGroup(group)) {
-    if (playerRuntime.skipped.has(entry.server.url)) continue;
-    if ((await isAvailable(entry.server, resource)) === false) continue;
-    return entry;
+  const candidates = serversForGroup(group).filter((entry) => !playerRuntime.skipped.has(entry.server.url));
+  // On interroge toutes les sources en même temps (au lieu d'attendre l'une après l'autre),
+  // puis on garde la première de la liste qui répond « disponible » ou « inconnu ».
+  const answers = await Promise.all(candidates.map((entry) => isAvailable(entry.server, resource)));
+  for (let i = 0; i < candidates.length; i += 1) {
+    if (answers[i] !== false) return candidates[i];
   }
   return null;
 }
@@ -792,6 +794,7 @@ function chargerFluxMedia(type, id, saison = 1, episode = 1) {
   }
   playerRuntime.currentResource = { type, id, saison, episode };
   playerRuntime.skipped = new Set();
+  watchdogTries = 0;
   playerRuntime.nextCancelled = false;
   playerRuntime.hasEvents = false;
   hideNextUp();
@@ -837,6 +840,23 @@ function syncFavButton() {
   b.querySelector("span").textContent = PM.tr(on ? "Retirer de ma liste" : "Ajouter à ma liste");
 }
 
+// Si un lecteur ne répond pas au bout de quelques secondes, on bascule seul sur le suivant de la même langue.
+const WATCHDOG_MS = 9000;
+let watchdogTimer = 0;
+let watchdogTries = 0;
+function armLoadWatchdog(token) {
+  window.clearTimeout(watchdogTimer);
+  watchdogTimer = window.setTimeout(() => {
+    if (token !== playerRuntime.loadToken || playerRuntime.frameLoaded) return;
+    const group = playerRuntime.effectiveMode === "vf" ? "fr" : "vo";
+    const left = serversForGroup(group).filter((entry) => !playerRuntime.skipped.has(entry.server.url)).length;
+    if (watchdogTries >= 3 || left <= 1) return;
+    watchdogTries += 1;
+    updatePlayerStatus("Ce lecteur est lent · essai d’un autre lecteur…");
+    tryNextPlayer();
+  }, WATCHDOG_MS);
+}
+
 async function loadTarget() {
   // L'animation « P » joue d'abord ; la vidéo ne se charge qu'après, pour ne pas lancer le son du lecteur en dessous.
   if (window.PMIntro && !window.PMIntro.done) {
@@ -846,6 +866,7 @@ async function loadTarget() {
   const resource = playerRuntime.currentResource;
   if (!resource) return;
   const token = ++playerRuntime.loadToken;
+  playerRuntime.frameLoaded = false;
   showPlayerMessage("Chargement de la vidéo", "La lecture démarre automatiquement.");
 
   let mode = langSelector ? langSelector.value : "fr";
@@ -901,6 +922,7 @@ async function loadTarget() {
   playerFrame.src = target.href;
   playerFrame.hidden = false;
   playerRuntime.startedAt = Date.now();
+  armLoadWatchdog(token);
   refreshNextButton();
   scheduleNextUp();
   renderLangPanel();
@@ -1225,6 +1247,21 @@ function initBackButton() {
   });
 }
 
+// Dès l'ouverture de la page, on prépare les sources françaises (connexion + vérification de disponibilité).
+function prewarmFrenchSources() {
+  try {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!/^\d+$/.test(id || "")) return;
+    serversForGroup("fr").forEach((entry) => {
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = new URL(entry.server.url).origin;
+      document.head.appendChild(link);
+      isAvailable(entry.server, { id });
+    });
+  } catch { /* ignoré */ }
+}
+
 function initPlayerPage() {
   initBackButton();
   initFullscreenButton();
@@ -1234,6 +1271,7 @@ function initPlayerPage() {
   playerFrame.setAttribute("loading", "lazy");
   initLanguage();
   initWatchTabs();
+  prewarmFrenchSources();
   nextButton?.addEventListener("click", playNext);
   document.getElementById("next-up-go")?.addEventListener("click", playNext);
   document.getElementById("next-up-later")?.addEventListener("click", () => { playerRuntime.nextCancelled = true; hideNextUp(); });
@@ -1241,6 +1279,8 @@ function initPlayerPage() {
   // Les lecteurs externes n'envoient pas "prince:ready" : on se base sur la fin du chargement de l'iframe.
   playerFrame.addEventListener("load", () => {
     if (!playerFrame.getAttribute("src")) return;
+    playerRuntime.frameLoaded = true;
+    window.clearTimeout(watchdogTimer);
     playerMessage.hidden = true;
     updatePlayerStatus(`Prêt · ${langLabel(playerRuntime.effectiveMode !== undefined ? playerRuntime.effectiveMode : "")}`);
   });
