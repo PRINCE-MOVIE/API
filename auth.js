@@ -376,6 +376,22 @@
       if (me.lang) { langCode = me.lang; store.set("pm:lang", langCode); }
       return me;
     },
+    async google() {
+      if (!FB) throw fail("La connexion Google demande Firebase : collez d’abord votre configuration Firebase dans config.js.");
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try { const cred = await fb.auth.signInWithPopup(provider); me = await fbUserDoc(cred.user); }
+      catch (e) {
+        const c = e.code || "";
+        if (c.includes("popup-closed") || c.includes("cancelled-popup")) throw fail("Connexion Google annulée.");
+        if (c.includes("popup-blocked") || c.includes("operation-not-supported")) { await fb.auth.signInWithRedirect(provider); return null; }
+        if (c.includes("unauthorized-domain")) throw fail("Ce site n’est pas encore autorisé dans Firebase (Authentication → Paramètres → Domaines autorisés).");
+        if (c.includes("operation-not-allowed")) throw fail("Google n’est pas encore activé dans Firebase (Authentication → Méthode de connexion).");
+        throw fbError(e);
+      }
+      if (me.lang) { langCode = me.lang; store.set("pm:lang", langCode); }
+      return me;
+    },
     async reset(email) {
       email = email.trim().toLowerCase(); checkInput(email);
       if (!FB) {
