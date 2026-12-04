@@ -8,10 +8,10 @@ const CONFIG = {
   // Comptes en ligne (voir LISEZMOI.md). Laissez vide pour le mode démo local.
   // Collez ici l'objet firebaseConfig de votre projet Firebase.
   FIREBASE: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyB8utUthdJ4HLZQZpyBt18cnTDRi3H8aBs",
+    authDomain: "prince77k-33597.firebaseapp.com",
+    projectId: "prince77k-33597",
+    appId: "1:55269321714:web:98f67dfa588a9daed9196b"
   },
 
   // Langue par défaut des sous-titres demandés aux lecteurs (code ISO 639-1)
