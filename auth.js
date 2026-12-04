@@ -312,13 +312,24 @@
   const loadScript = (src) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); });
   const fail = (m) => { const e = new Error(m); e.userMessage = m; return e; };
 
+  // Si la base Firestore n'est pas joignable (non créée, règles, mauvaise base…), la connexion fonctionne quand même :
+  // le profil est alors gardé sur cet appareil (fb.local = true).
+  const within = (p, ms = 7000) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(Object.assign(new Error("délai"), { code: "unavailable" })), ms))]);
   async function fbUserDoc(u, name) {
-    const ref = fb.db.doc(`users/${u.uid}`);
-    const snap = await ref.get();
-    if (snap.exists) return { ...snap.data(), uid: u.uid };
-    const doc = { email: u.email, name: name || u.displayName || u.email.split("@")[0], created: Date.now() };
-    await ref.set(doc);
-    return { ...doc, uid: u.uid };
+    const mk = () => ({ email: u.email, name: name || u.displayName || u.email.split("@")[0], created: Date.now() });
+    if (!fb.local) {
+      try {
+        const ref = fb.db.doc(`users/${u.uid}`);
+        const snap = await within(ref.get());
+        if (snap.exists) return { ...snap.data(), uid: u.uid };
+        const doc = mk();
+        await within(ref.set(doc));
+        return { ...doc, uid: u.uid };
+      } catch (e) { fb.local = true; console.warn("Firestore indisponible, profil gardé sur cet appareil :", e.code || e.message); }
+    }
+    const saved = store.get(`pm:fbuser:${u.uid}`) || mk();
+    store.set(`pm:fbuser:${u.uid}`, saved);
+    return { ...saved, uid: u.uid };
   }
 
   const ready = (async () => {
@@ -414,7 +425,11 @@
       me = { ...me, ...patch };
       if (patch.lang) { langCode = patch.lang; store.set("pm:lang", langCode); }
       if (!FB) { const all = users(); all[me.email] = me; store.set("pm:users", all); }
-      else await fb.db.doc(`users/${me.uid}`).set(patch, { merge: true });
+      else if (fb.local) { const { uid, ...rest } = me; store.set(`pm:fbuser:${uid}`, rest); }
+      else {
+        try { await within(fb.db.doc(`users/${me.uid}`).set(patch, { merge: true })); }
+        catch { fb.local = true; const { uid, ...rest } = me; store.set(`pm:fbuser:${uid}`, rest); }
+      }
     },
     async changePassword(oldPw, newPw) {
       if (newPw.length < 6) throw fail("Mot de passe : 6 caractères minimum.");
@@ -431,16 +446,23 @@
     },
     async deleteAccount() {
       if (!FB) { const all = users(); delete all[me.email]; store.set("pm:users", all); store.set("pm:session", null); }
-      else { await fb.db.doc(`users/${me.uid}`).delete(); await fb.auth.currentUser.delete(); }
+      else {
+        if (!fb.local) { try { await within(fb.db.doc(`users/${me.uid}`).delete()); } catch { /* ignoré */ } }
+        store.set(`pm:fbuser:${me.uid}`, null);
+        await fb.auth.currentUser.delete();
+      }
       me = null; location.replace("login.html");
     },
     async listUsers() {
       if (!FB) return Object.values(users()).map((u) => ({ email: u.email, name: u.name, created: u.created, profile: u.profile }));
-      return (await fb.db.collection("users").get()).docs.map((d) => d.data());
+      if (fb.local) return [{ email: me.email, name: me.name, created: me.created, profile: me.profile }];
+      try { return (await within(fb.db.collection("users").get())).docs.map((d) => d.data()); }
+      catch { return [{ email: me.email, name: me.name, created: me.created, profile: me.profile }]; }
     },
     async countUsers() {
       if (!FB) return Object.keys(users()).length;
-      return (await fb.db.collection("users").get()).size;
+      if (fb.local) return 1;
+      try { return (await within(fb.db.collection("users").get())).size; } catch { return 1; }
     }
   };
 
