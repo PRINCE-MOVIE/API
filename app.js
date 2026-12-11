@@ -642,7 +642,8 @@ function getConfiguredServers() {
 // « Français (VF) » utilise les lecteurs français (Vidzy en premier) quand le titre y existe ;
 // sinon le site bascule seul sur la version originale sous-titrée en français.
 const LANG_OPTIONS = [
-  { value: "vf", label: "Français (VF)", hint: "Voix française" },
+  { value: "vf1", label: "Français 1", hint: "Voix française · lecteur 1" },
+  { value: "vf2", label: "Français 2", hint: "Voix française · lecteur 2" },
   { value: "fr", label: "VOSTFR", hint: "Version originale, sous-titres français" },
   { value: "en", label: "English", hint: "Original version, English subtitles" },
   { value: "es", label: "Español", hint: "Versión original, subtítulos" },
@@ -653,27 +654,33 @@ const CHECK_SVG = '<svg class="lp-check" viewBox="0 0 24 24" aria-hidden="true">
 const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const availabilityCache = new Map();
 
+// « Français 1 » et « Français 2 » = les deux lecteurs français, choisis séparément (l'ancien « vf » devient Français 1).
+const isVf = (mode) => mode === "vf" || mode === "vf1" || mode === "vf2";
+const normMode = (mode) => (mode === "vf" ? "vf1" : mode);
+const vfSlot = (mode) => (mode === "vf2" ? 1 : 0);
+
 function langLabel(value) {
+  value = normMode(value);
   const found = LANG_OPTIONS.find((option) => option.value === value);
   return found ? found.label : "Version originale";
 }
 
 function defaultLangMode() {
-  const pref = PM.settings.get().subLang;
+  const pref = normMode(PM.settings.get().subLang);
   if (pref) return pref === "off" ? "" : pref;
-  const saved = localStorage.getItem("prince:lang");
+  const saved = normMode(localStorage.getItem("prince:lang"));
   if (saved !== null && LANG_OPTIONS.some((option) => option.value === saved)) return saved;
-  return ({ fr: "vf", ht: "vf", en: "en", es: "es", pt: "pt" })[PM.lang] || "en";
+  return ({ fr: "vf1", ht: "vf1", en: "en", es: "es", pt: "pt" })[PM.lang] || "en";
 }
 
 function renderLangPanel() {
-  const current = langSelector ? langSelector.value : "vf";
+  const current = langSelector ? langSelector.value : "vf1";
   const list = document.getElementById("lang-list");
   if (list) {
     list.innerHTML = LANG_OPTIONS.map((option) => {
-      const missing = option.value === "vf" && playerRuntime.vfMissing;
+      const missing = isVf(option.value) && playerRuntime.vfMissing === option.value;
       return `<li><button class="lp-item${option.value === current ? " is-on" : ""}" type="button" role="menuitemradio" aria-checked="${option.value === current}" data-value="${option.value}"${missing ? " disabled" : ""}>
-        <span>${escapeHtml(option.label)}<small>${escapeHtml(missing ? "Pas de version française pour ce titre" : option.hint)}</small></span>${CHECK_SVG}</button></li>`;
+        <span>${escapeHtml(option.label)}<small>${escapeHtml(missing ? "Indisponible pour ce titre · essayez l’autre lecteur" : option.hint)}</small></span>${CHECK_SVG}</button></li>`;
     }).join("");
   }
   const label = document.getElementById("lang-current");
@@ -745,8 +752,10 @@ async function isAvailable(server, resource) {
   return result;
 }
 
-async function chooseServer(resource, group) {
-  const candidates = serversForGroup(group).filter((entry) => !playerRuntime.skipped.has(entry.server.url));
+async function chooseServer(resource, group, slot) {
+  let candidates = serversForGroup(group).filter((entry) => !playerRuntime.skipped.has(entry.server.url));
+  // Français 1 / Français 2 : un seul lecteur précis, sans mélange.
+  if (group === "fr" && Number.isInteger(slot)) candidates = serversForGroup("fr").slice(slot, slot + 1);
   // On interroge toutes les sources en même temps (au lieu d'attendre l'une après l'autre),
   // puis on garde la première de la liste qui répond « disponible » ou « inconnu ».
   const answers = await Promise.all(candidates.map((entry) => isAvailable(entry.server, resource)));
@@ -758,9 +767,14 @@ async function chooseServer(resource, group) {
 
 // « Un problème de lecture ? » : on passe au lecteur suivant de la même langue.
 function tryNextPlayer() {
+  // En français : on passe de Français 1 à Français 2 (et inversement).
+  if (isVf(playerRuntime.effectiveMode) && serversForGroup("fr").length > 1) {
+    setLangMode(playerRuntime.effectiveMode === "vf2" ? "vf1" : "vf2");
+    return;
+  }
   const server = playerRuntime.servers[playerRuntime.currentIndex];
   if (server) playerRuntime.skipped.add(server.url);
-  const group = playerRuntime.effectiveMode === "vf" ? "fr" : "vo";
+  const group = isVf(playerRuntime.effectiveMode) ? "fr" : "vo";
   if (serversForGroup(group).every((entry) => playerRuntime.skipped.has(entry.server.url))) {
     playerRuntime.skipped.clear();
     updatePlayerStatus("Tous les lecteurs ont été essayés · retour au premier");
@@ -848,7 +862,8 @@ function armLoadWatchdog(token) {
   window.clearTimeout(watchdogTimer);
   watchdogTimer = window.setTimeout(() => {
     if (token !== playerRuntime.loadToken || playerRuntime.frameLoaded) return;
-    const group = playerRuntime.effectiveMode === "vf" ? "fr" : "vo";
+    if (isVf(playerRuntime.effectiveMode)) return; // en français, c'est l'utilisateur qui choisit entre Français 1 et 2
+    const group = isVf(playerRuntime.effectiveMode) ? "fr" : "vo";
     const left = serversForGroup(group).filter((entry) => !playerRuntime.skipped.has(entry.server.url)).length;
     if (watchdogTries >= 3 || left <= 1) return;
     watchdogTries += 1;
@@ -869,12 +884,12 @@ async function loadTarget() {
   playerRuntime.frameLoaded = false;
   showPlayerMessage("Chargement de la vidéo", "La lecture démarre automatiquement.");
 
-  let mode = langSelector ? langSelector.value : "fr";
+  let mode = normMode(langSelector ? langSelector.value : "fr");
   let note = "";
-  let pick = await chooseServer(resource, mode === "vf" ? "fr" : "vo");
-  if (!pick && mode === "vf") {
-    // Pas de version française : on bascule seul sur la VO sous-titrée en français.
-    playerRuntime.vfMissing = true;
+  let pick = await chooseServer(resource, isVf(mode) ? "fr" : "vo", isVf(mode) ? vfSlot(mode) : undefined);
+  if (!pick && isVf(mode)) {
+    // Ce lecteur français n'a pas le titre : on bascule seul sur la VO sous-titrée en français.
+    playerRuntime.vfMissing = mode;
     mode = "fr";
     note = " · version française indisponible, VO sous-titrée";
     pick = await chooseServer(resource, "vo");
@@ -906,7 +921,7 @@ async function loadTarget() {
   target.hash = "";
 
   // Sous-titres demandés aux lecteurs en version originale (ignorés par les lecteurs déjà en français)
-  const subLang = mode === "vf" ? "" : mode;
+  const subLang = isVf(mode) ? "" : mode;
   if (subLang && server.lang) target.searchParams.set("ds_lang", subLang);
   // La lecture démarre toute seule (paramètres compris par la plupart des lecteurs)
   target.searchParams.set("autoplay", "1");

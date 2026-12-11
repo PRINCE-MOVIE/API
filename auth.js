@@ -143,6 +143,7 @@
   let me = null;
   // Copie locale du compte : permet d'afficher les pages tout de suite, sans attendre Firebase.
   const CACHE = "pm:lastuser";
+  let pending = {}; // modifications faites pendant que Firebase démarre encore : elles ne doivent pas être écrasées
   const cacheMe = () => { if (FB) store.set(CACHE, me && me.uid ? me : null); };
   let langCode = store.get("pm:lang") || "fr";
   const LI = () => Math.max(0, LANGS.findIndex((l) => l.code === langCode));
@@ -342,7 +343,7 @@
     await loadScript(base + "app-compat.js");
     await Promise.all([loadScript(base + "auth-compat.js"), loadScript(base + "firestore-compat.js")]);
     firebase.initializeApp(FB); fb.auth = firebase.auth(); fb.db = firebase.firestore();
-    await new Promise((res) => { const off = fb.auth.onAuthStateChanged(async (u) => { off(); try { me = u ? await fbUserDoc(u) : null; } catch { /* ignoré */ } res(); }); });
+    await new Promise((res) => { const off = fb.auth.onAuthStateChanged(async (u) => { off(); try { const fresh = u ? await fbUserDoc(u) : null; me = fresh ? { ...fresh, ...pending } : null; } catch { /* ignoré */ } res(); }); });
     cacheMe();
   })() : null;
 
@@ -446,6 +447,7 @@
       me = null; cacheMe(); location.replace("login.html");
     },
     async save(patch) {
+      pending = { ...pending, ...patch };
       me = { ...me, ...patch }; cacheMe();
       if (FB) await fbBoot;
       if (patch.lang) { langCode = patch.lang; store.set("pm:lang", langCode); }

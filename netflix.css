@@ -1,0 +1,129 @@
+/* PRINCE MOVIE — habillage « cinéma » façon Netflix (v1)
+   Chargée en dernier : elle ne remplace que l'apparence, jamais la logique du site. */
+
+:root {
+  --nf-glow: 0 18px 50px rgba(139, 61, 255, .35);
+  --nf-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+html { scroll-behavior: smooth; }
+body { background: #07030d; }
+
+/* ---------- Barre du haut : transparente, puis verre fumé au défilement ---------- */
+.topbar {
+  background: linear-gradient(180deg, rgba(7, 3, 13, .92) 0%, rgba(7, 3, 13, 0) 100%);
+  transition: background-color .35s ease, backdrop-filter .35s ease, box-shadow .35s ease;
+}
+.topbar.is-solid {
+  background: rgba(7, 3, 13, .82);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 10px 30px rgba(0, 0, 0, .45);
+}
+.nav-link { position: relative; letter-spacing: .01em; transition: color .2s ease; }
+.nav-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #8b3dff, #e879f9); transform: scaleX(0); transform-origin: left;
+  transition: transform .3s var(--nf-ease);
+}
+.nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
+.nav-link:hover { color: #fff; }
+
+.search-form { transition: box-shadow .25s ease, background-color .25s ease; }
+.search-form:focus-within { box-shadow: 0 0 0 2px rgba(168, 85, 247, .75), 0 8px 30px rgba(139, 61, 255, .25); }
+
+/* ---------- Grande affiche d'ouverture ---------- */
+.billboard { min-height: clamp(560px, 92svh, 900px); }
+.billboard-media img { transform: scale(1.06); transition: opacity 1.2s ease, transform 9s ease-out; }
+.billboard-media img.is-current { transform: scale(1); }
+.billboard::before {
+  background:
+    linear-gradient(0deg, #07030d 2%, rgba(7, 3, 13, 0) 52%),
+    linear-gradient(77deg, rgba(7, 3, 13, .92) 0%, rgba(7, 3, 13, .25) 55%, rgba(7, 3, 13, 0) 78%),
+    radial-gradient(90% 70% at 85% 10%, rgba(139, 61, 255, .22), transparent 60%);
+}
+.billboard h2 {
+  text-shadow: 0 4px 30px rgba(0, 0, 0, .6);
+  letter-spacing: -.01em;
+}
+.billboard-copy > * { animation: nfRise .8s var(--nf-ease) both; }
+.billboard-copy > *:nth-child(2) { animation-delay: .08s; }
+.billboard-copy > *:nth-child(3) { animation-delay: .16s; }
+.billboard-copy > *:nth-child(4) { animation-delay: .24s; }
+.billboard-copy > *:nth-child(5) { animation-delay: .32s; }
+.billboard-copy > *:nth-child(6) { animation-delay: .4s; }
+@keyframes nfRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+.billboard-overview { text-shadow: 0 2px 14px rgba(0, 0, 0, .7); }
+
+/* ---------- Boutons ---------- */
+.button { border-radius: 8px; font-weight: 700; transition: transform .2s var(--nf-ease), background-color .2s ease, box-shadow .2s ease; }
+.button:active { transform: scale(.96); }
+.button-primary { box-shadow: 0 8px 26px rgba(255, 255, 255, .16); }
+.button-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 12px 34px rgba(255, 255, 255, .28); }
+.button-ghost {
+  background: rgba(120, 100, 150, .38);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.button-ghost:hover { background: rgba(150, 120, 190, .45); transform: translateY(-2px); }
+
+/* ---------- Rangées ---------- */
+.row { margin-bottom: clamp(14px, 2.2vw, 30px); }
+.row-title { font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; }
+.row-track { padding-top: 14px; padding-bottom: 26px; scroll-behavior: smooth; }
+.row-arrow { transition: opacity .25s ease, background-color .2s ease; }
+@media (hover: hover) {
+  .row-arrow { opacity: 0; }
+  .row-viewport:hover .row-arrow { opacity: 1; }
+}
+
+/* Affiches : zoom + halo au survol, comme sur une vraie plateforme */
+.poster { border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+@media (hover: hover) {
+  .media-card { transition: transform .35s var(--nf-ease), z-index 0s .35s; position: relative; z-index: 1; }
+  .media-card:hover { transform: scale(1.14); z-index: 5; transition: transform .35s var(--nf-ease), z-index 0s; }
+  .media-card:hover .poster { box-shadow: var(--nf-glow), 0 0 0 1px rgba(255, 255, 255, .18); }
+}
+.card-meta { padding-top: 8px; }
+.card-title { font-weight: 600; }
+
+/* Top 10 : grands chiffres dégradés */
+.rank-num {
+  background: linear-gradient(180deg, #f5ebff 0%, #a855f7 60%, #4c1d95 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0; filter: drop-shadow(0 6px 14px rgba(139, 61, 255, .45));
+}
+
+/* Apparition douce des rangées */
+.catalogue .row { animation: nfFade .7s ease both; }
+.catalogue .row:nth-child(2) { animation-delay: .06s; }
+.catalogue .row:nth-child(3) { animation-delay: .12s; }
+.catalogue .row:nth-child(4) { animation-delay: .18s; }
+@keyframes nfFade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Fiche d'information */
+.info { border-radius: 14px; box-shadow: 0 30px 90px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .08); }
+.info::backdrop { background: rgba(4, 2, 9, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* Barre du bas (téléphone) : verre fumé */
+.tabbar {
+  background: rgba(10, 5, 18, .86);
+  -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+.tab { transition: color .2s ease, transform .2s var(--nf-ease); }
+.tab.is-active { color: #fff; }
+.tab:active { transform: scale(.92); }
+
+/* Petits écrans : affiches plus grandes, défilement tactile fluide */
+@media (max-width: 640px) {
+  :root { --card-w: clamp(118px, 31vw, 150px); }
+  .row-track { -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billboard-copy > *, .catalogue .row { animation: none; }
+  .billboard-media img { transition: opacity .3s ease; transform: none; }
+  .media-card, .poster, .button { transition: none; }
+}
