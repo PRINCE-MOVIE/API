@@ -659,6 +659,9 @@ const isVf = (mode) => mode === "vf" || mode === "vf1" || mode === "vf2";
 const normMode = (mode) => (mode === "vf" ? "vf1" : mode);
 const vfSlot = (mode) => (mode === "vf2" ? 1 : 0);
 
+// Mode de lecture associé à un serveur choisi à la main (voix française ou version originale sous-titrée).
+function s_audioMode(server) { return server.audio === "fr" ? "vf1" : (localStorage.getItem("prince:lang") && !isVf(localStorage.getItem("prince:lang")) ? localStorage.getItem("prince:lang") : "fr"); }
+
 function langLabel(value) {
   value = normMode(value);
   const found = LANG_OPTIONS.find((option) => option.value === value);
@@ -697,6 +700,43 @@ function setLangMode(value) {
   if (playerRuntime.currentResource) loadTarget();
 }
 
+
+// ---------- Barre des serveurs (sous le lecteur) ----------
+const SERVER_HUES = [28, 200, 265, 150, 340, 48, 175, 12, 225, 95];
+function serverHue(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return SERVER_HUES[h % SERVER_HUES.length]; }
+function serverLogo(name) {
+  const hue = serverHue(name);
+  const bird = "M3 19 10 16.500 9 12 13 15h4c3-4 10-7 20-8-4 4-6 7-7 10 2-1 4-1 6 0-4 2-7 3-9 5 1 0 2 1 2 3-3-1-5-1-7.500.500L20 31l-2-6c-2-3-4-5-8-5.500Z";
+  return `<span class="sv-logo" style="--h:${hue}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${bird}"/><circle cx="11.500" cy="16.800" r=".9" class="eye"/></svg></span>`;
+}
+function serverLangLabel(server) { return server.audio === "fr" ? "Français (VF)" : "Anglais (VO)"; }
+function renderServerBar() {
+  const bar = document.getElementById("server-bar");
+  if (!bar) return;
+  const servers = playerRuntime.servers || [];
+  if (!servers.length) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const current = playerRuntime.currentIndex;
+  bar.querySelector(".sv-list").innerHTML = servers.map((s, i) => {
+    const name = s.name || new URL(s.url).hostname;
+    const ads = s.sandbox ? '<em class="sv-ads is-clean">Pop-ups bloqués</em>' : '<em class="sv-ads">Avec pubs</em>';
+    return `<button class="sv-item${i === current ? " is-on" : ""}" type="button" data-url="${escapeHtml(s.url)}" aria-pressed="${i === current}">
+      ${serverLogo(name)}<span class="sv-txt"><strong>${escapeHtml(name)}</strong><small>${serverLangLabel(s)}</small>${ads}</span></button>`;
+  }).join("");
+}
+function initServerBar() {
+  const bar = document.getElementById("server-bar");
+  if (!bar) return;
+  bar.addEventListener("click", (event) => {
+    const item = event.target.closest(".sv-item");
+    if (!item) return;
+    playerRuntime.forced = item.dataset.url;
+    playerRuntime.skipped.clear();
+    if (playerRuntime.currentResource) loadTarget();
+  });
+  renderServerBar();
+}
+
 function initLanguage() {
   playerRuntime.servers = getConfiguredServers();
   if (langSelector) {
@@ -721,6 +761,7 @@ function initLanguage() {
   document.addEventListener("click", (event) => { if (panel && !panel.hidden && !panel.contains(event.target)) closePanel(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closePanel(); });
   renderLangPanel();
+  initServerBar();
 }
 
 // Les lecteurs d'une langue : « fr » = lecteurs français, « vo » = version originale (sous-titres au choix).
@@ -767,6 +808,7 @@ async function chooseServer(resource, group, slot) {
 
 // « Un problème de lecture ? » : on passe au lecteur suivant de la même langue.
 function tryNextPlayer() {
+  playerRuntime.forced = "";
   // En français : on passe de Français 1 à Français 2 (et inversement).
   if (isVf(playerRuntime.effectiveMode) && serversForGroup("fr").length > 1) {
     setLangMode(playerRuntime.effectiveMode === "vf2" ? "vf1" : "vf2");
@@ -886,7 +928,17 @@ async function loadTarget() {
 
   let mode = normMode(langSelector ? langSelector.value : "fr");
   let note = "";
-  let pick = await chooseServer(resource, isVf(mode) ? "fr" : "vo", isVf(mode) ? vfSlot(mode) : undefined);
+  let pick = null;
+  if (playerRuntime.forced) {
+    const idx = playerRuntime.servers.findIndex((s) => s.url === playerRuntime.forced);
+    if (idx >= 0) {
+      const s = playerRuntime.servers[idx];
+      if ((await isAvailable(s, resource)) !== false) pick = { server: s, index: idx };
+      else note = " · ce serveur n’a pas ce titre";
+    }
+    if (pick) mode = s_audioMode(pick.server);
+  }
+  if (!pick) pick = await chooseServer(resource, isVf(mode) ? "fr" : "vo", isVf(mode) ? vfSlot(mode) : undefined);
   if (!pick && isVf(mode)) {
     // Ce lecteur français n'a pas le titre : on bascule seul sur la VO sous-titrée en français.
     playerRuntime.vfMissing = mode;
@@ -942,7 +994,8 @@ async function loadTarget() {
   scheduleNextUp();
   renderLangPanel();
   showWatchInfo();
-  updatePlayerStatus(`Lecture · ${langLabel(mode)}${note}`);
+  updatePlayerStatus(`Lecture · ${server.name || new URL(server.url).hostname}${note}`);
+  renderServerBar();
 }
 
 function openPlayer(media) {
