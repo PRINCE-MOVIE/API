@@ -1,20 +1,20 @@
 const DEMO_CATALOGUE = {
   movie: [
-    { id: 693134, media_type: "movie", title: "Dune : Deuxième partie", release_date: "2024-02-27", overview: "Au cœur du désert, une légende prend forme.", genre: "Épopée · Science-fiction", colors: ["#30213b", "#a34f58"] },
+    { id: 693134, media_type: "movie", title: "Dune : Deuxième partie", release_date: "2024-02-27", overview: "Au cœur du désert, une légende prend forme.", genre: "Épopée · Science-fiction", colors: ["#0d0d0d", "#a34f58"] },
     { id: 872585, media_type: "movie", title: "Oppenheimer", release_date: "2023-07-19", overview: "L’histoire d’un esprit qui a changé le monde.", genre: "Drame · Histoire", colors: ["#403025", "#d27a3c"] },
-    { id: 787699, media_type: "movie", title: "Wonka", release_date: "2023-12-06", overview: "Un peu de magie suffit à tout changer.", genre: "Fantastique · Aventure", colors: ["#253448", "#8d4772"] },
-    { id: 346698, media_type: "movie", title: "Barbie", release_date: "2023-07-19", overview: "La vie en rose n’a jamais été aussi inattendue.", genre: "Comédie · Aventure", colors: ["#512a4b", "#f57791"] },
-    { id: 569094, media_type: "movie", title: "Spider-Man : Across the Spider-Verse", release_date: "2023-05-31", overview: "Un saut de plus dans le multivers.", genre: "Animation · Action", colors: ["#182851", "#b43162"] },
+    { id: 787699, media_type: "movie", title: "Wonka", release_date: "2023-12-06", overview: "Un peu de magie suffit à tout changer.", genre: "Fantastique · Aventure", colors: ["#0f0f0f", "#ffffff"] },
+    { id: 346698, media_type: "movie", title: "Barbie", release_date: "2023-07-19", overview: "La vie en rose n’a jamais été aussi inattendue.", genre: "Comédie · Aventure", colors: ["#121212", "#f57791"] },
+    { id: 569094, media_type: "movie", title: "Spider-Man : Across the Spider-Verse", release_date: "2023-05-31", overview: "Un saut de plus dans le multivers.", genre: "Animation · Action", colors: ["#0b0b0b", "#181818"] },
     { id: 438631, media_type: "movie", title: "Dune", release_date: "2021-09-15", overview: "Une aventure au-delà des étoiles.", genre: "Science-fiction · Aventure", colors: ["#3b3028", "#b47a3e"] },
-    { id: 980489, media_type: "movie", title: "Gran Turismo", release_date: "2023-08-09", overview: "Du jeu vidéo à la ligne de départ.", genre: "Action · Drame", colors: ["#222d38", "#be4544"] },
+    { id: 980489, media_type: "movie", title: "Gran Turismo", release_date: "2023-08-09", overview: "Du jeu vidéo à la ligne de départ.", genre: "Action · Drame", colors: ["#0d0d0d", "#be4544"] },
     { id: 550, media_type: "movie", title: "Fight Club", release_date: "1999-10-15", overview: "La première règle ? Il y en a toujours une.", genre: "Drame · Thriller", colors: ["#342523", "#805944"] }
   ],
   tv: [
-    { id: 94997, media_type: "tv", name: "House of the Dragon", first_air_date: "2022-08-21", overview: "Le feu et le sang façonnent une dynastie.", genre: "Fantastique · Drame", colors: ["#432327", "#ae5845"] },
+    { id: 94997, media_type: "tv", name: "House of the Dragon", first_air_date: "2022-08-21", overview: "Le feu et le sang façonnent une dynastie.", genre: "Fantastique · Drame", colors: ["#0c0c0c", "#ae5845"] },
     { id: 1396, media_type: "tv", name: "Breaking Bad", first_air_date: "2008-01-20", overview: "Un professeur de chimie bascule dans l’inconnu.", genre: "Drame · Crime", colors: ["#263532", "#8d9f63"] },
-    { id: 66732, media_type: "tv", name: "Stranger Things", first_air_date: "2016-07-15", overview: "Une petite ville, de grands mystères.", genre: "Mystère · Fantastique", colors: ["#25243f", "#9d344e"] },
-    { id: 94605, media_type: "tv", name: "Arcane", first_air_date: "2021-11-06", overview: "Deux sœurs. Deux mondes. Une seule histoire.", genre: "Animation · Aventure", colors: ["#213642", "#9c6a9d"] },
-    { id: 1399, media_type: "tv", name: "Game of Thrones", first_air_date: "2011-04-17", overview: "Le pouvoir se joue sur un échiquier de glace.", genre: "Drame · Fantastique", colors: ["#30343b", "#a27c49"] },
+    { id: 66732, media_type: "tv", name: "Stranger Things", first_air_date: "2016-07-15", overview: "Une petite ville, de grands mystères.", genre: "Mystère · Fantastique", colors: ["#0b0b0b", "#161616"] },
+    { id: 94605, media_type: "tv", name: "Arcane", first_air_date: "2021-11-06", overview: "Deux sœurs. Deux mondes. Une seule histoire.", genre: "Animation · Aventure", colors: ["#0f0f0f", "#ffffff"] },
+    { id: 1399, media_type: "tv", name: "Game of Thrones", first_air_date: "2011-04-17", overview: "Le pouvoir se joue sur un échiquier de glace.", genre: "Drame · Fantastique", colors: ["#0f0f0f", "#a27c49"] },
     { id: 66788, media_type: "tv", name: "The queen's gambit", first_air_date: "2020-10-23", overview: "Le génie avance toujours d’un coup.", genre: "Drame", colors: ["#393027", "#ae7645"] },
     { id: 82856, media_type: "tv", name: "The Mandalorian", first_air_date: "2019-11-12", overview: "Au-delà des étoiles, un nouveau récit.", genre: "Science-fiction · Action", colors: ["#2e302a", "#9c7345"] },
     { id: 71912, media_type: "tv", name: "The Witcher", first_air_date: "2019-12-20", overview: "Destin, magie et monstres à l’horizon.", genre: "Fantastique · Aventure", colors: ["#29302e", "#8c754b"] }

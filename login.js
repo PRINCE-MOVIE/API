@@ -11,7 +11,7 @@
     const box = $("wall");
     if (!box) return;
     const fallback = () => {
-      box.innerHTML = Array.from({ length: 9 }, (_, c) => `<div class="col">${Array.from({ length: 16 }, (_, i) => `<i style="background:linear-gradient(${150 + ((c * 7 + i * 13) % 50)}deg,hsl(${262 + ((c * 11 + i * 17) % 40)} 55% ${14 + ((c + i * 3) % 5) * 3}%),#0c0618)"></i>`).join("")}</div>`).join("");
+      box.innerHTML = Array.from({ length: 9 }, (_, c) => `<div class="col">${Array.from({ length: 16 }, (_, i) => `<i style="background:linear-gradient(${150 + ((c * 7 + i * 13) % 50)}deg,hsl(0 0% ${14 + ((c + i * 3) % 5) * 3}%),#030303)"></i>`).join("")}</div>`).join("");
     };
     try {
       const key = typeof CONFIG !== "undefined" ? CONFIG.TMDB_KEY : "";

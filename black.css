@@ -1,0 +1,125 @@
+/* PRINCE MOVIE — thème noir (chargé en dernier, il a le dernier mot)
+   Noir pur, boutons blancs pleins ou transparents, plus aucune couleur mauve. */
+
+:root {
+  --bg: #000;
+  --raised: #0d0d0d;
+  --field: #161616;
+  --line: #2a2a2a;
+  --red: #fff;
+  --purple: #fff;
+  --purple-deep: #1a1a1a;
+  --purple-soft: #d0d0d0;
+  --glow: rgba(255, 255, 255, .22);
+  --nf-glow: 0 18px 50px rgba(255, 255, 255, .10);
+}
+html, body { background: #000; }
+body { background: #000 !important; }
+body::before, body::after { background-image: none; }
+::selection { background: #fff; color: #000; }
+:focus-visible { outline-color: #fff; }
+
+/* ---------- Boutons : blanc plein ou transparent ---------- */
+.button { border-radius: 8px; }
+.button-primary,
+.button-primary:disabled {
+  color: #000;
+  background: #fff;
+  border: 1px solid #fff;
+  box-shadow: none;
+  filter: none;
+}
+.button-primary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 10px 30px rgba(255, 255, 255, .18);
+}
+.button-primary svg { fill: #000; }
+.button-ghost {
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.button-ghost:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
+
+/* ---------- Barre du haut ---------- */
+.topbar { background: linear-gradient(180deg, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, 0) 100%); }
+.topbar.is-solid { background: rgba(0, 0, 0, .92); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); }
+.brand-logo, .drawer-logo { filter: none; }
+.nav-link { color: #b3b3b3; }
+.nav-link:hover, .nav-link.is-active { color: #fff; }
+.nav-link::after, .nav-link.is-active::after { background: #fff; box-shadow: none; }
+.search-form:focus-within,
+.search-form:has(input:not(:placeholder-shown)) { border-color: #fff; background: #000; box-shadow: none; }
+.user-btn { box-shadow: 0 0 0 2px #fff; }
+
+/* ---------- « À l'affiche » : bannière courte ---------- */
+.billboard,
+.billboard:not([data-view="home"]) {
+  min-height: clamp(260px, 38svh, 380px);
+  padding-top: clamp(84px, 12svh, 110px);
+  padding-bottom: 22px;
+}
+.billboard::before {
+  background:
+    linear-gradient(0deg, #000 2%, rgba(0, 0, 0, 0) 55%),
+    linear-gradient(80deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .45) 55%, rgba(0, 0, 0, 0) 85%);
+}
+.billboard::after { display: none; }
+.billboard-media img { filter: none; }
+.billboard .welcome { display: none; }
+.billboard-copy { width: min(100%, 560px); }
+.billboard h2,
+.billboard:not([data-view="home"]) h2 { font-size: clamp(1.3rem, 3.6vw, 2.1rem); line-height: 1.15; -webkit-line-clamp: 1; }
+.billboard-overview,
+.billboard:not([data-view="home"]) .billboard-overview,
+.billboard[data-view="home"] .billboard-overview { display: none; }
+.billboard-genres { display: none; }
+.billboard-eyebrow { color: #d0d0d0; margin-bottom: 4px; }
+.billboard-actions { margin-top: 14px; }
+.billboard-actions .button { height: 44px; padding: 0 22px; font-size: 15px; }
+.hero-dots { margin-top: 18px; }
+.hero-dot { background: rgba(255, 255, 255, .3); box-shadow: none; }
+.hero-dot.is-active { background: #fff; box-shadow: none; }
+
+@media (max-width: 820px) {
+  .billboard,
+  .billboard:not([data-view="home"]) { min-height: clamp(240px, 34svh, 320px); padding-bottom: 18px; }
+  .billboard-actions .button { height: 42px; font-size: 14px; }
+}
+
+/* ---------- Rangées, affiches, tiroir ---------- */
+.row-arrow { background: rgba(0, 0, 0, .75); color: #fff; }
+.poster:hover { border-color: #fff; box-shadow: 0 14px 34px rgba(0, 0, 0, .7); }
+.drawer, .drawer-panel { background: #000; }
+.drawer-link.is-active { background: rgba(255, 255, 255, .1); box-shadow: inset 3px 0 0 #fff; }
+.footer-links a:hover { color: #fff; }
+.tab.is-active { color: #fff; }
+.tab.is-active::after { background: #fff; box-shadow: none; }
+.row-ico { filter: none; }
+
+/* ---------- Boutons des autres pages (connexion, profils, lecteur) ---------- */
+body .cta, body.auth-body .cta, .prof-go, .pd-primary, .wa-btn.is-on, .about-cta .button-primary {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid #fff !important;
+  box-shadow: none !important;
+  filter: none;
+}
+body .cta *, .prof-go *, .pd-primary *, .wa-btn.is-on * { color: #000 !important; }
+body .cta svg, .prof-go svg { fill: #000; }
+body .cta:hover:not(:disabled), .prof-go:hover:not(:disabled), .pd-primary:hover { background: rgba(255, 255, 255, .85) !important; transform: none; }
+.sso-btn { background: #fff; color: #000; }
+.pd-btn, .pd-secondary, .wa-btn:not(.is-on), .back-button {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .5);
+  box-shadow: none;
+}
+.pd-btn:hover, .pd-secondary:hover, .wa-btn:not(.is-on):hover, .back-button:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
+.pd-primary { border-color: #fff; }
+.pd-danger { color: #ff6b6b; border-color: rgba(255, 107, 107, .6); background: transparent; }
+.card, .auth-card, .login-card { background: rgba(0, 0, 0, .82); border-color: rgba(255, 255, 255, .14); }
+input, select, textarea { caret-color: #fff; }
+input:focus, select:focus, textarea:focus { border-color: #fff !important; box-shadow: none !important; outline: none; }

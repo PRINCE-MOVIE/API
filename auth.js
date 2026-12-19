@@ -179,32 +179,32 @@
   // [nom, couleur, emoji (catégories sans photo), recherche (optionnel)]
   const PROFILES = {
     anime: [
-      ["Naruto Uzumaki", "#ff8a1f"], ["Sasuke Uchiha", "#3b4a8c"], ["Kakashi Hatake", "#7a8499"], ["Itachi Uchiha", "#a3243b"], ["Hinata Hyuga", "#8a7bd1"], ["Sakura Haruno", "#ff7eb6"],
+      ["Naruto Uzumaki", "#ff8a1f"], ["Sasuke Uchiha", "#161616"], ["Kakashi Hatake", "#7a8499"], ["Itachi Uchiha", "#131313"], ["Hinata Hyuga", "#8a7bd1"], ["Sakura Haruno", "#ff7eb6"],
       ["Monkey D. Luffy", "#e5484d"], ["Roronoa Zoro", "#2f9e6f"], ["Nami", "#ff9d2e"], ["Sanji", "#d9b800"], ["Nico Robin", "#7d5fff"], ["Portgas D. Ace", "#e0612b"],
-      ["Son Goku", "#ff9d2e"], ["Vegeta", "#3a5bd9"], ["Gohan", "#b58a3c"], ["Piccolo", "#2e9e5b"],
+      ["Son Goku", "#ff9d2e"], ["Vegeta", "#1b1b1b"], ["Gohan", "#b58a3c"], ["Piccolo", "#2e9e5b"],
       ["Levi Ackerman", "#6b7a90"], ["Mikasa Ackerman", "#c0392b"], ["Eren Yeager", "#2f8f83"], ["Armin Arlert", "#e0c15a"],
-      ["Tanjiro Kamado", "#2f9e6f"], ["Nezuko Kamado", "#ff6fa8"], ["Zenitsu Agatsuma", "#f2c200"], ["Inosuke Hashibira", "#4a6fa5"], ["Kyojuro Rengoku", "#ff8a3d"], ["Shinobu Kocho", "#a06bff"],
-      ["Satoru Gojo", "#4aa8ff"], ["Yuji Itadori", "#e5646b"], ["Megumi Fushiguro", "#3d4f7a"], ["Nobara Kugisaki", "#ff8a65"], ["Ryomen Sukuna", "#c0392b"],
+      ["Tanjiro Kamado", "#2f9e6f"], ["Nezuko Kamado", "#ff6fa8"], ["Zenitsu Agatsuma", "#f2c200"], ["Inosuke Hashibira", "#4a6fa5"], ["Kyojuro Rengoku", "#ff8a3d"], ["Shinobu Kocho", "#ffffff"],
+      ["Satoru Gojo", "#4aa8ff"], ["Yuji Itadori", "#e5646b"], ["Megumi Fushiguro", "#171717"], ["Nobara Kugisaki", "#ff8a65"], ["Ryomen Sukuna", "#c0392b"],
       ["Izuku Midoriya", "#2ea36a"], ["Katsuki Bakugo", "#f08a24"], ["Shoto Todoroki", "#5f9bff"], ["Ochaco Uraraka", "#ff7eb6"],
       ["Light Yagami", "#8a5a2b"], ["L Lawliet", "#55607a"], ["Edward Elric", "#e0a824"], ["Alphonse Elric", "#8a8f99"], ["Gon Freecss", "#2fa35c"], ["Killua Zoldyck", "#9fb3d9"],
-      ["Spike Spiegel", "#3b5bdb"], ["Saitama", "#e6b422"], ["Genos", "#d9822b"], ["Denji", "#e0452b"], ["Power", "#ff7a59"], ["Makima", "#c0392b"],
-      ["Anya Forger", "#ff9fc4"], ["Loid Forger", "#3a8a6a"], ["Yor Forger", "#b02a4a"], ["Rimuru Tempest", "#4aa8ff"], ["Asta", "#6bb05a"], ["Violet Evergarden", "#c8a2ff"]
+      ["Spike Spiegel", "#1c1c1c"], ["Saitama", "#e6b422"], ["Genos", "#d9822b"], ["Denji", "#e0452b"], ["Power", "#ff7a59"], ["Makima", "#c0392b"],
+      ["Anya Forger", "#ff9fc4"], ["Loid Forger", "#3a8a6a"], ["Yor Forger", "#151515"], ["Rimuru Tempest", "#4aa8ff"], ["Asta", "#6bb05a"], ["Violet Evergarden", "#b1b1b1"]
     ],
     stars: [
-      ["Zendaya", "#b86bff"], ["Timothée Chalamet", "#6b8cff"], ["Margot Robbie", "#ff7eb6"], ["Ryan Gosling", "#e0a458"], ["Tom Holland", "#d64545"], ["Scarlett Johansson", "#c0392b"],
+      ["Zendaya", "#ffffff"], ["Timothée Chalamet", "#6b8cff"], ["Margot Robbie", "#ff7eb6"], ["Ryan Gosling", "#e0a458"], ["Tom Holland", "#d64545"], ["Scarlett Johansson", "#c0392b"],
       ["Jenna Ortega", "#7d5fff"], ["Pedro Pascal", "#3aa675"], ["Leonardo DiCaprio", "#4a7bd9"], ["Brad Pitt", "#d9a23b"], ["Angelina Jolie", "#c0392b"], ["Johnny Depp", "#8a6a3b"],
-      ["Will Smith", "#3b82c4"], ["Dwayne Johnson", "#d9822b"], ["Kevin Hart", "#2f9e6f"], ["Chris Hemsworth", "#e0a824"], ["Robert Downey Jr.", "#c0392b"], ["Chris Evans", "#3b5bdb"],
-      ["Keanu Reeves", "#4a5568"], ["Jason Statham", "#6b7a90"], ["Vin Diesel", "#8a6a3b"], ["Gal Gadot", "#e0452b"], ["Emma Watson", "#b58a9c"], ["Anya Taylor-Joy", "#7b8cff"],
-      ["Millie Bobby Brown", "#ff7eb6"], ["Florence Pugh", "#e5646b"], ["Sydney Sweeney", "#ffb347"], ["Austin Butler", "#6b7a90"], ["Cillian Murphy", "#3b82c4"], ["Henry Cavill", "#3b5bdb"],
-      ["Omar Sy", "#d9a23b"], ["Marion Cotillard", "#c06b8a"], ["Jean Dujardin", "#6b7a90"], ["Léa Seydoux", "#c0392b"], ["Vincent Cassel", "#3a4a6a"], ["Eva Green", "#2f9e6f"],
+      ["Will Smith", "#3b82c4"], ["Dwayne Johnson", "#d9822b"], ["Kevin Hart", "#2f9e6f"], ["Chris Hemsworth", "#e0a824"], ["Robert Downey Jr.", "#c0392b"], ["Chris Evans", "#1c1c1c"],
+      ["Keanu Reeves", "#191919"], ["Jason Statham", "#6b7a90"], ["Vin Diesel", "#8a6a3b"], ["Gal Gadot", "#e0452b"], ["Emma Watson", "#b58a9c"], ["Anya Taylor-Joy", "#7b8cff"],
+      ["Millie Bobby Brown", "#ff7eb6"], ["Florence Pugh", "#e5646b"], ["Sydney Sweeney", "#ffb347"], ["Austin Butler", "#6b7a90"], ["Cillian Murphy", "#3b82c4"], ["Henry Cavill", "#1c1c1c"],
+      ["Omar Sy", "#d9a23b"], ["Marion Cotillard", "#c06b8a"], ["Jean Dujardin", "#6b7a90"], ["Léa Seydoux", "#c0392b"], ["Vincent Cassel", "#151515"], ["Eva Green", "#2f9e6f"],
       ["Denzel Washington", "#8a6a3b"], ["Morgan Freeman", "#6b7a90"], ["Samuel L. Jackson", "#7d5fff"], ["Idris Elba", "#4a7bd9"], ["Viola Davis", "#d9822b"], ["Lupita Nyong'o", "#2f9e6f"]
     ],
     fun: [
       ["Lion", "#e0a824", "🦁"], ["Loup", "#6b7a90", "🐺"], ["Renard", "#ff8a1f", "🦊"], ["Panda", "#55607a", "🐼"], ["Tigre", "#e0612b", "🐯"], ["Aigle", "#8a6a3b", "🦅"],
-      ["Dragon", "#2fa35c", "🐲"], ["Licorne", "#ff7eb6", "🦄"], ["Chat", "#9b5cff", "🐱"], ["Chien", "#c08a3b", "🐶"], ["Hibou", "#7a5a3b", "🦉"], ["Requin", "#3b82c4", "🦈"],
-      ["Roi", "#c79bff", "👑"], ["Ninja", "#3a3a4a", "🥷"], ["Astronaute", "#4aa8ff", "👨‍🚀"], ["Robot", "#6bb0d9", "🤖"], ["Fantôme", "#8a8fb8", "👻"], ["Alien", "#46d369", "👽"],
-      ["Pirate", "#c0392b", "🏴‍☠️"], ["Magicien", "#7d5fff", "🧙"], ["Super-héros", "#e5484d", "🦸"], ["Vampire", "#a3243b", "🧛"], ["Cinéma", "#9b5cff", "🎬"], ["Pop-corn", "#f2c200", "🍿"],
-      ["Manette", "#3b5bdb", "🎮"], ["Fusée", "#ff8a3d", "🚀"], ["Éclair", "#f2c200", "⚡"], ["Feu", "#e0452b", "🔥"]
+      ["Dragon", "#2fa35c", "🐲"], ["Licorne", "#ff7eb6", "🦄"], ["Chat", "#ffffff", "🐱"], ["Chien", "#c08a3b", "🐶"], ["Hibou", "#7a5a3b", "🦉"], ["Requin", "#3b82c4", "🦈"],
+      ["Roi", "#acacac", "👑"], ["Ninja", "#111111", "🥷"], ["Astronaute", "#4aa8ff", "👨‍🚀"], ["Robot", "#6bb0d9", "🤖"], ["Fantôme", "#8a8fb8", "👻"], ["Alien", "#46d369", "👽"],
+      ["Pirate", "#c0392b", "🏴‍☠️"], ["Magicien", "#7d5fff", "🧙"], ["Super-héros", "#e5484d", "🦸"], ["Vampire", "#131313", "🧛"], ["Cinéma", "#ffffff", "🎬"], ["Pop-corn", "#f2c200", "🍿"],
+      ["Manette", "#1c1c1c", "🎮"], ["Fusée", "#ff8a3d", "🚀"], ["Éclair", "#f2c200", "⚡"], ["Feu", "#e0452b", "🔥"]
     ]
   };
   const PROFILE_KINDS = [["anime", "Personnages d’animé"], ["stars", "Stars du cinéma"], ["fun", "Mascottes & icônes"]];
@@ -293,7 +293,7 @@
   }, true);
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   function avatarHtml(p, extra = "") {
-    if (!p) return `<span class="av ${extra}" style="--c:#8b3dff">?</span>`;
+    if (!p) return `<span class="av ${extra}" style="--c:#ffffff">?</span>`;
     const emoji = p.emoji || emojiOf(p.kind, p.name);
     const cached = p.img || (store.get("pm:img2") || {})[`${p.kind}:${p.name}`] || "";
     const inner = cached ? `<img src="${esc(cached)}" alt="" referrerpolicy="no-referrer">` : (emoji ? `<span class="av-emoji">${esc(emoji)}</span>` : esc(initials(p.name)));

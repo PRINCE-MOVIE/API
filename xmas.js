@@ -53,7 +53,7 @@
       gr.addColorStop(0, "rgba(" + r + "," + g + "," + bl + ",1)"); gr.addColorStop(.35, "rgba(" + r + "," + g + "," + bl + ",.55)"); gr.addColorStop(1, "rgba(" + r + "," + g + "," + bl + ",0)");
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
     }
-    var SNOW = sprite(255, 255, 255), GOLD = sprite(255, 214, 120), VIOLET = sprite(190, 140, 255);
+    var SNOW = sprite(255, 255, 255), GOLD = sprite(255, 214, 120), VIOLET = sprite(215, 215, 215);
 
     function size() { w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function build() {

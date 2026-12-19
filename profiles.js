@@ -159,7 +159,7 @@
   }
   function paint(target, size) {
     const f = size / crop.V;
-    target.fillStyle = "#0b0614";
+    target.fillStyle = "#020202";
     target.fillRect(0, 0, size, size);
     target.save();
     target.translate(size / 2 + crop.ox * f, size / 2 + crop.oy * f);
@@ -212,7 +212,7 @@
     const out = document.createElement("canvas");
     out.width = out.height = 320;
     paint(out.getContext("2d"), 320);
-    draft.avatar = { kind: "photo", name: $("pd-name").value.trim() || "Photo", c: "#8b3dff", emoji: "", img: out.toDataURL("image/jpeg", 0.88) };
+    draft.avatar = { kind: "photo", name: $("pd-name").value.trim() || "Photo", c: "#ffffff", emoji: "", img: out.toDataURL("image/jpeg", 0.88) };
     crop.img = null;
     showView("edit");
     paintPreview();

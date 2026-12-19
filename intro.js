@@ -1,51 +1,52 @@
-/* PRINCE MOVIE — animation d'ouverture (v3)
-   Autonome : le CSS est injecté ici. Joue une fois par session, ~2,4 s,
-   se ferme d'un toucher, et ne bloque jamais le site. */
+/* PRINCE MOVIE — animation d'ouverture (v4, noir et blanc, façon cinéma)
+   Rideau de lumière -> le logo apparaît -> le nom se resserre -> la caméra traverse le logo.
+   Joue une fois par session (~3,3 s), se ferme d'un toucher, ne bloque jamais le site. */
 (function () {
   "use strict";
-  var KEY = "pm:intro:v3";
+  var KEY = "pm:intro:v4";
   try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch (e) {}
 
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var BARS = 44;
 
   var css = [
-    "#pm-intro{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;",
-    "background:radial-gradient(120% 90% at 50% 40%,#1d0b3a 0%,#0c0518 55%,#05020b 100%);",
-    "overflow:hidden;transition:opacity .7s ease,transform .9s cubic-bezier(.7,0,.2,1),filter .7s ease}",
-    "#pm-intro.pm-out{opacity:0;transform:scale(1.12);filter:blur(6px);pointer-events:none}",
-    "#pm-intro .pm-glow{position:absolute;width:140vmax;height:140vmax;left:50%;top:50%;margin:-70vmax 0 0 -70vmax;",
-    "background:conic-gradient(from 0deg,transparent 0 55%,rgba(168,85,247,.28) 70%,transparent 85%);",
-    "animation:pmSpin 3.2s linear infinite;opacity:.9}",
-    "#pm-intro .pm-halo{position:absolute;width:62vmin;height:62vmin;border-radius:50%;",
-    "background:radial-gradient(circle,rgba(139,92,246,.55),rgba(139,92,246,0) 68%);",
-    "filter:blur(8px);animation:pmHalo 2.4s ease-out both}",
-    "#pm-intro .pm-stars{position:absolute;inset:0}",
-    "#pm-intro .pm-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#e9d5ff;",
-    "box-shadow:0 0 8px 2px rgba(216,180,254,.8);opacity:0;animation:pmStar 2.2s ease-out forwards}",
-    "#pm-intro .pm-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 24px;text-align:center}",
-    "#pm-intro .pm-logo{width:clamp(84px,24vmin,132px);height:auto;opacity:0;",
-    "filter:drop-shadow(0 0 22px rgba(168,85,247,.85));animation:pmLogo 1s cubic-bezier(.2,.9,.2,1) .15s forwards}",
-    "#pm-intro .pm-word{display:flex;gap:.02em;font:800 clamp(26px,8.2vw,54px)/1 Poppins,Archivo,system-ui,sans-serif;",
-    "letter-spacing:.14em;text-transform:uppercase;color:#fff;white-space:nowrap}",
-    "#pm-intro .pm-word span{display:inline-block;opacity:0;transform:translateY(.55em) scale(.9);filter:blur(8px);",
-    "background:linear-gradient(180deg,#fff 20%,#c4a3ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;",
-    "animation:pmLetter .7s cubic-bezier(.2,.9,.2,1) forwards}",
-    "#pm-intro .pm-sep{width:12px}",
-    "#pm-intro .pm-line{height:2px;width:0;border-radius:2px;background:linear-gradient(90deg,transparent,#a855f7,#f0abfc,#a855f7,transparent);",
-    "box-shadow:0 0 14px rgba(192,132,252,.9);animation:pmLine 1s ease .95s forwards}",
-    "#pm-intro .pm-tag{font:500 clamp(12px,3.4vw,15px)/1.2 Poppins,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;",
-    "color:#b9a3dc;opacity:0;animation:pmFade .8s ease 1.2s forwards}",
-    "#pm-intro .pm-shine{position:absolute;top:0;bottom:0;width:30%;left:-40%;transform:skewX(-18deg);",
-    "background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:pmShine 1.3s ease 1s forwards}",
-    "@keyframes pmSpin{to{transform:rotate(360deg)}}",
-    "@keyframes pmHalo{0%{transform:scale(.4);opacity:0}45%{opacity:1}100%{transform:scale(1.15);opacity:.75}}",
-    "@keyframes pmLogo{0%{opacity:0;transform:scale(.55) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}",
-    "@keyframes pmLetter{to{opacity:1;transform:none;filter:blur(0)}}",
-    "@keyframes pmLine{to{width:min(72vw,360px)}}",
-    "@keyframes pmFade{to{opacity:1}}",
-    "@keyframes pmShine{to{left:120%}}",
-    "@keyframes pmStar{0%{opacity:0;transform:translateY(12px) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}",
+    "#pm-intro{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;",
+    "display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}",
+    "#pm-intro.pm-out{opacity:0;pointer-events:none}",
+
+    /* rideau de lumière : fines barres verticales qui montent depuis le centre */
+    "#pm-intro .pm-bars{position:absolute;inset:0;display:flex;align-items:stretch;justify-content:center;",
+    "animation:pmBarsOut .7s cubic-bezier(.7,0,.3,1) 2.15s forwards}",
+    "#pm-intro .pm-bars i{flex:1 1 0;transform-origin:50% 50%;transform:scaleY(0);opacity:0;",
+    "background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.0) 8%,rgba(255,255,255,var(--a,.5)) 50%,rgba(255,255,255,.0) 92%,transparent 100%);",
+    "animation:pmBar 1.35s cubic-bezier(.2,.8,.2,1) var(--d,0s) forwards}",
+    "#pm-intro .pm-glow{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;",
+    "background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 66%);opacity:0;",
+    "animation:pmGlow 1.6s ease-out .45s forwards}",
+
+    /* logo + nom */
+    "#pm-intro .pm-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3.4vmin,26px);",
+    "padding:0 24px;text-align:center;transform-origin:50% 38%;animation:pmZoom .95s cubic-bezier(.75,0,.9,.4) 2.2s forwards}",
+    "#pm-intro .pm-logo{width:clamp(96px,26vmin,150px);height:auto;opacity:0;transform:scale(.82);filter:blur(10px);",
+    "animation:pmLogo 1.1s cubic-bezier(.2,.9,.2,1) .55s forwards}",
+    "#pm-intro .pm-word{font:900 clamp(24px,7.4vw,50px)/1 Archivo,Poppins,system-ui,sans-serif;text-transform:uppercase;",
+    "color:#fff;white-space:nowrap;letter-spacing:.7em;margin-right:-.7em;opacity:0;",
+    "animation:pmWord 1.15s cubic-bezier(.2,.8,.2,1) 1.05s forwards}",
+    "#pm-intro .pm-rule{height:1px;width:0;background:linear-gradient(90deg,transparent,#fff,transparent);",
+    "animation:pmRule .9s ease 1.35s forwards}",
+    /* reflet qui traverse le nom */
+    "#pm-intro .pm-shine{position:absolute;top:0;bottom:0;width:22%;left:-30%;transform:skewX(-20deg);",
+    "background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:pmShine 1.1s ease 1.4s forwards}",
+
+    "@keyframes pmBar{0%{transform:scaleY(0);opacity:0}25%{opacity:1}100%{transform:scaleY(1);opacity:.0}}",
+    "@keyframes pmBarsOut{to{opacity:0}}",
+    "@keyframes pmGlow{0%{opacity:0;transform:scale(.5)}40%{opacity:1}100%{opacity:.55;transform:scale(1.1)}}",
+    "@keyframes pmLogo{to{opacity:1;transform:scale(1);filter:blur(0)}}",
+    "@keyframes pmWord{0%{opacity:0;letter-spacing:.7em;margin-right:-.7em}100%{opacity:1;letter-spacing:.16em;margin-right:-.16em}}",
+    "@keyframes pmRule{to{width:min(70vw,340px)}}",
+    "@keyframes pmShine{to{left:125%}}",
+    "@keyframes pmZoom{0%{transform:scale(1);opacity:1;filter:blur(0)}100%{transform:scale(34);opacity:0;filter:blur(6px)}}",
     "@media (prefers-reduced-motion:reduce){#pm-intro *{animation-duration:.01s!important;animation-delay:0s!important}}"
   ].join("");
 
@@ -58,27 +59,22 @@
   box.id = "pm-intro";
   box.setAttribute("role", "presentation");
 
-  var stars = "";
-  for (var i = 0; i < 14; i++) {
-    stars += '<i style="left:' + (6 + Math.random() * 88).toFixed(1) + "%;top:" + (14 + Math.random() * 72).toFixed(1) +
-      "%;animation-delay:" + (0.2 + Math.random() * 1.3).toFixed(2) + 's"></i>';
-  }
-
-  function letters(txt, start) {
-    var out = "";
-    for (var k = 0; k < txt.length; k++) {
-      out += '<span style="animation-delay:' + (start + k * 0.055).toFixed(3) + 's">' + txt[k] + "</span>";
-    }
-    return out;
+  /* barres : les plus proches du centre partent en premier, elles se déploient vers les bords */
+  var bars = "";
+  for (var i = 0; i < BARS; i++) {
+    var dist = Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2);
+    var delay = (0.15 + dist * 0.55 + Math.random() * 0.12).toFixed(2);
+    var alpha = (0.28 + (1 - dist) * 0.5 + Math.random() * 0.15).toFixed(2);
+    bars += '<i style="--d:' + delay + "s;--a:" + alpha + '"></i>';
   }
 
   box.innerHTML =
-    '<div class="pm-glow"></div><div class="pm-halo"></div><div class="pm-stars">' + stars + "</div>" +
+    '<div class="pm-bars">' + bars + "</div>" +
+    '<div class="pm-glow"></div>' +
     '<div class="pm-center">' +
       '<img class="pm-logo" src="logo.svg" alt="" width="120" height="120" onerror="this.style.display=\'none\'">' +
-      '<div class="pm-word" aria-label="PRINCE MOVIE">' + letters("PRINCE", 0.55) + '<b class="pm-sep"></b>' + letters("MOVIE", 0.95) + "</div>" +
-      '<div class="pm-line"></div>' +
-      '<div class="pm-tag">Films &amp; séries</div>' +
+      '<div class="pm-word" aria-label="PRINCE MOVIE">Prince Movie</div>' +
+      '<div class="pm-rule"></div>' +
     "</div>" +
     '<div class="pm-shine"></div>';
 
@@ -94,11 +90,11 @@
     setTimeout(function () {
       if (box.parentNode) box.parentNode.removeChild(box);
       if (style.parentNode) style.parentNode.removeChild(style);
-    }, 1000);
+    }, 700);
   }
 
   box.addEventListener("click", close);
   box.addEventListener("touchstart", close, { passive: true });
-  setTimeout(close, reduce ? 300 : 2600);
-  setTimeout(close, 4500); /* garde-fou : l'intro ne peut jamais rester bloquée */
+  setTimeout(close, reduce ? 300 : 3250);
+  setTimeout(close, 5000); /* garde-fou : l'intro ne peut jamais rester bloquée */
 })();

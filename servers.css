@@ -1,11 +1,11 @@
 /* Barre des serveurs sous le lecteur ; l'ancien sélecteur de langue est masqué */
 #lang-toggle, .lang-wrap, #lang-panel { display: none !important; }
-.server-bar { margin: 18px 0 8px; padding: 16px; border: 1px solid #27323c; border-radius: 12px; background: #111a21; }
+.server-bar { margin: 18px 0 8px; padding: 16px; border: 1px solid #0e0e0e; border-radius: 12px; background: #070707; }
 .sv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
 .sv-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
 .sv-head p { margin: 0; color: #98a6b2; font-size: 13px; }
 .sv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.sv-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #27323c; border-radius: 8px; background: #172029; color: #fff; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.sv-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #0e0e0e; border-radius: 8px; background: #090909; color: #fff; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
 .sv-item:hover { border-color: #f5a623; }
 .sv-item.is-on { border-color: #f5a623; background: rgba(245, 166, 35, .12); box-shadow: 0 0 0 1px #f5a623 inset; }
 .sv-logo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: hsl(var(--h) 35% 22%); border: 1px solid hsl(var(--h) 35% 36%); }

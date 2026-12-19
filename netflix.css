@@ -2,20 +2,20 @@
    Chargée en dernier : elle ne remplace que l'apparence, jamais la logique du site. */
 
 :root {
-  --nf-glow: 0 18px 50px rgba(139, 61, 255, .35);
+  --nf-glow: 0 18px 50px rgba(255,255,255,0.17);
   --nf-ease: cubic-bezier(.2, .8, .2, 1);
 }
 
 html { scroll-behavior: smooth; }
-body { background: #07030d; }
+body { background: #010101; }
 
 /* ---------- Barre du haut : transparente, puis verre fumé au défilement ---------- */
 .topbar {
-  background: linear-gradient(180deg, rgba(7, 3, 13, .92) 0%, rgba(7, 3, 13, 0) 100%);
+  background: linear-gradient(180deg, rgba(1,1,1,.92) 0%, rgba(1,1,1,0) 100%);
   transition: background-color .35s ease, backdrop-filter .35s ease, box-shadow .35s ease;
 }
 .topbar.is-solid {
-  background: rgba(7, 3, 13, .82);
+  background: rgba(1,1,1,.82);
   -webkit-backdrop-filter: saturate(160%) blur(16px);
   backdrop-filter: saturate(160%) blur(16px);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 10px 30px rgba(0, 0, 0, .45);
@@ -23,14 +23,14 @@ body { background: #07030d; }
 .nav-link { position: relative; letter-spacing: .01em; transition: color .2s ease; }
 .nav-link::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, #8b3dff, #e879f9); transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(90deg, #ffffff, #aaaaaa); transform: scaleX(0); transform-origin: left;
   transition: transform .3s var(--nf-ease);
 }
 .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-link:hover { color: #fff; }
 
 .search-form { transition: box-shadow .25s ease, background-color .25s ease; }
-.search-form:focus-within { box-shadow: 0 0 0 2px rgba(168, 85, 247, .75), 0 8px 30px rgba(139, 61, 255, .25); }
+.search-form:focus-within { box-shadow: 0 0 0 2px rgba(255,255,255,0.38), 0 8px 30px rgba(255,255,255,0.12); }
 
 /* ---------- Grande affiche d'ouverture ---------- */
 .billboard { min-height: clamp(560px, 92svh, 900px); }
@@ -38,9 +38,9 @@ body { background: #07030d; }
 .billboard-media img.is-current { transform: scale(1); }
 .billboard::before {
   background:
-    linear-gradient(0deg, #07030d 2%, rgba(7, 3, 13, 0) 52%),
-    linear-gradient(77deg, rgba(7, 3, 13, .92) 0%, rgba(7, 3, 13, .25) 55%, rgba(7, 3, 13, 0) 78%),
-    radial-gradient(90% 70% at 85% 10%, rgba(139, 61, 255, .22), transparent 60%);
+    linear-gradient(0deg, #010101 2%, rgba(1,1,1,0) 52%),
+    linear-gradient(77deg, rgba(1,1,1,.92) 0%, rgba(1,1,1,.25) 55%, rgba(1,1,1,0) 78%),
+    radial-gradient(90% 70% at 85% 10%, rgba(255,255,255,0.11), transparent 60%);
 }
 .billboard h2 {
   text-shadow: 0 4px 30px rgba(0, 0, 0, .6);
@@ -62,11 +62,11 @@ body { background: #07030d; }
 .button-primary { box-shadow: 0 8px 26px rgba(255, 255, 255, .16); }
 .button-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 12px 34px rgba(255, 255, 255, .28); }
 .button-ghost {
-  background: rgba(120, 100, 150, .38);
+  background: rgba(255,255,255,0.19);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, .14);
 }
-.button-ghost:hover { background: rgba(150, 120, 190, .45); transform: translateY(-2px); }
+.button-ghost:hover { background: rgba(255,255,255,0.23); transform: translateY(-2px); }
 
 /* ---------- Rangées ---------- */
 .row { margin-bottom: clamp(14px, 2.2vw, 30px); }
@@ -90,9 +90,9 @@ body { background: #07030d; }
 
 /* Top 10 : grands chiffres dégradés */
 .rank-num {
-  background: linear-gradient(180deg, #f5ebff 0%, #a855f7 60%, #4c1d95 100%);
+  background: linear-gradient(180deg, #f5f5f5 0%, #ffffff 60%, #101010 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-text-stroke: 0; filter: drop-shadow(0 6px 14px rgba(139, 61, 255, .45));
+  -webkit-text-stroke: 0; filter: drop-shadow(0 6px 14px rgba(255,255,255,0.23));
 }
 
 /* Apparition douce des rangées */
@@ -104,11 +104,11 @@ body { background: #07030d; }
 
 /* Fiche d'information */
 .info { border-radius: 14px; box-shadow: 0 30px 90px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .08); }
-.info::backdrop { background: rgba(4, 2, 9, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.info::backdrop { background: rgba(0,0,0,.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
 /* Barre du bas (téléphone) : verre fumé */
 .tabbar {
-  background: rgba(10, 5, 18, .86);
+  background: rgba(2,2,2,.86);
   -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
   border-top: 1px solid rgba(255, 255, 255, .07);
 }
